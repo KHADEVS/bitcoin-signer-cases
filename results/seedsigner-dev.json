@@ -110,14 +110,17 @@
     }
   },
   "op-return-with-value": {
-    "verdict": "sign",
+    "verdict": "warn",
     "stage": "signed",
-    "warnings": [],
+    "warnings": [
+      "op_return_burn"
+    ],
     "shown": {
       "inputs": 1000000,
-      "spend": 300000,
+      "spend": 600000,
       "change": 390000,
       "fee": 10000,
+      "burn": 300000,
       "op_return": [
         "6275726e"
       ]

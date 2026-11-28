@@ -110,6 +110,10 @@ def run_case(case, k):
 
     if signer.unverified_input_amounts():
         warnings.append("unverified_input_amounts")
+    # Home._distant_index_psbt_warn, in Krux since krux#1000: an own output whose address
+    # index is far above the inputs'. Older commits have no such list.
+    if getattr(signer, "distant_paths", None):
+        warnings.append("distant_address_index")
     if fee_percent >= FEE_WARNING_PERCENT:
         warnings.append("high_fee")
 

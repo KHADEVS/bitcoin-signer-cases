@@ -3,11 +3,11 @@
     "name": "seedsigner-dev",
     "repo": "SeedSigner/seedsigner",
     "branch": "dev",
-    "commit": "5f321768bad3861522c25b533261d2b573c06076",
+    "commit": "60987266d96dbffae696193f53518d28247d371f",
     "library": "embit 0.8.0 (PyPI)",
     "notes": [
-      "the latest release, 0.8.7 (June 2026), predates every PSBT check merged since September 2026 and is not tested here.",
-      "`op-return-with-value`: the value of an OP_RETURN output is counted in no total at this commit. Open PR [SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043) shows each OP_RETURN output and what it burns.",
+      "the latest release, 0.8.7 (July 2026), predates every PSBT check merged since September 2026 and is not tested here.",
+      "`op-return-with-value`: since [SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043), merged on 2026-11-27, the review shows each OP_RETURN output and what it burns. At the commit tested before (`5f321768ba`), that value was counted in no total and the case failed.",
       "`segwit-v0-inputs-without-prev-tx`: documented in `PSBTParser._verify_input_amounts_and_scripts` as a known limitation."
     ]
   },
@@ -15,12 +15,12 @@
     "name": "krux-develop",
     "repo": "selfcustody/krux",
     "branch": "develop",
-    "commit": "bf91b52c61baacd74f8e73453028a2d569ba93ce",
-    "library": "embit, selfcustody fork `d38d43a` (vendored)",
+    "commit": "d503b1084fcee10fe3e45f2c2dfe792337dcc784",
+    "library": "embit, selfcustody fork `f1786cd` (vendored)",
     "notes": [
-      "the latest release, 26.09.0 (September 2026), is not tested here.",
-      "`op-return-with-value`: any PSBT with an OP_RETURN output is refused with a TypeError during review, which is safe. Open PR [krux#969](https://github.com/selfcustody/krux/pull/969) shows OP_RETURN outputs.",
-      "`change-at-huge-index`: reported to the maintainers privately on 2026-11-18. They confirmed it and suggested a public issue: [krux#999](https://github.com/selfcustody/krux/issues/999). A fix is open in [krux#1000](https://github.com/selfcustody/krux/pull/1000)."
+      "the latest release, 26.09.0 (published in October 2026), is not tested here.",
+      "`op-return-with-value`: since [krux#969](https://github.com/selfcustody/krux/pull/969), merged on 2026-11-27, a PSBT with an OP_RETURN output is refused with a message that says so. Before, it was refused through a TypeError during review.",
+      "`change-at-huge-index`: reported to the maintainers privately on 2026-11-18. They confirmed it and asked for a public issue, [krux#999](https://github.com/selfcustody/krux/issues/999). [krux#1000](https://github.com/selfcustody/krux/pull/1000), merged on 2026-11-21, shows the path of each own output and warns about a distant address. At the commit tested before (`bf91b52c61`), the device signed with no warning and the case failed."
     ]
   },
   {

@@ -10,6 +10,8 @@ The signers so far:
 
 **Results: [results/MATRIX.md](results/MATRIX.md).**
 
+The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). Krux passes all 19 cases and SeedSigner 18. The notes under the table say what each signer did before.
+
 ## Why
 
 The coordinator, the software on a computer that builds the PSBT, is the part a signing device is there to distrust. Most of what a PSBT says about inputs, change and keys is a claim the device has to check against the seed or against what the signature commits to. The ways those checks go wrong are well known and keep coming back: fee lies on inputs whose amounts the sighash does not commit, change that carries our key in its metadata but pays someone else, signatures whose sighash leaves the outputs open.

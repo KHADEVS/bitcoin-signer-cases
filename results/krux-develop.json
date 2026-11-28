@@ -44,9 +44,11 @@
     }
   },
   "change-at-huge-index": {
-    "verdict": "sign",
+    "verdict": "warn",
     "stage": "signed",
-    "warnings": [],
+    "warnings": [
+      "distant_address_index"
+    ],
     "shown": {
       "inputs": 1000000,
       "spend": 600000,
@@ -110,8 +112,8 @@
   },
   "op-return-with-value": {
     "verdict": "refuse",
-    "stage": "review",
-    "detail": "TypeError: argument of type 'NoneType' is not iterable"
+    "stage": "load",
+    "detail": "ValueError: Invalid PSBT: OP_RETURN outputs are not supported"
   },
   "outputs-exceed-inputs": {
     "verdict": "refuse",
