@@ -20,10 +20,16 @@
     "change": 390000,
     "fee": 4010000
   },
-  "attack": "The previous transaction says the coin holds 0.05 BTC, the witness UTXO says 0.01 BTC. A signer that reads the second for the fee shows 10,000 sats.",
+  "attack": "The previous transaction says the coin holds 0.05 BTC, the witness UTXO says 0.01 BTC. A signer that reads the second for the fee shows 10,000 sats, and if it signs for the 0.05 BTC coin, the other 0.04 BTC goes to the miner. A signature made for 0.01 BTC is not valid for the coin.",
   "rule": "Refuse an input whose witness UTXO differs from the output it points to in the previous transaction.",
   "refs": [
     "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki"
+  ],
+  "spends": [
+    {
+      "script_pubkey": "0014d0c4a3ef09e997b6e99e397e518fe3e41a118ca1",
+      "value": 5000000
+    }
   ],
   "also_safe": [
     {

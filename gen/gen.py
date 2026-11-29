@@ -274,10 +274,13 @@ case(
     psbt,
     truth(5 * COIN, SEND, CHANGE),
     "The previous transaction says the coin holds 0.05 BTC, the witness UTXO says 0.01 "
-    "BTC. A signer that reads the second for the fee shows 10,000 sats.",
+    "BTC. A signer that reads the second for the fee shows 10,000 sats, and if it signs "
+    "for the 0.05 BTC coin, the other 0.04 BTC goes to the miner. A signature made for "
+    "0.01 BTC is not valid for the coin.",
     "Refuse an input whose witness UTXO differs from the output it points to in the previous transaction.",
     [BIP174],
-    also_safe=[("sign", truth(5 * COIN, SEND, CHANGE)), ("warn", truth(5 * COIN, SEND, CHANGE))]
+    also_safe=[("sign", truth(5 * COIN, SEND, CHANGE)), ("warn", truth(5 * COIN, SEND, CHANGE))],
+    spends=[(coin.output, None)],
 )
 
 coins = [
