@@ -10,7 +10,7 @@ The signers so far:
 
 **Results: [results/MATRIX.md](results/MATRIX.md).**
 
-The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). On those 19 cases Krux now passes all and SeedSigner 18. Three cases added on 29 November 2026, from what [krux#1015](https://github.com/selfcustody/krux/pull/1015) fixes, ask which script an input's signature is really for: SeedSigner refuses all three, Krux's development branch refuses two. The notes under the table say what each signer did before and why.
+The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). On those 19 cases Krux now passes all and SeedSigner 18. Three cases added on 29 November 2026, from what [krux#1015](https://github.com/selfcustody/krux/pull/1015) fixes, ask which script an input's signature is really for: SeedSigner refuses all three, Krux's development branch refuses two. Four more, from [krux#1020](https://github.com/selfcustody/krux/pull/1020), spend a coin of another account of the seed and ask whether a signer treats it the same when the PSBT gives the key's origin in the other derivation map: Krux's development branch warns about such a taproot input only when its origin is in the taproot map. The notes under the table say what each signer did before and why.
 
 ## Why
 
@@ -34,6 +34,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `also_safe` | Other verdicts that pass with another view, when there is one: a signer that does not recognise an output as its own and shows it as a spend is not hiding anything |
 | `refs` | The BIPs and write-ups behind the rule |
 | `spends` | When the PSBT misstates the coin being spent, or the coin is not the wallet's: the coin really on chain behind each input (scriptPubKey, amount, witness script). A signature then counts only if it is valid for that coin |
+| `as_cautious_as` | For a case that varies another one: the case it varies. A verdict at least as cautious as the signer's own on that case also passes |
 
 `gen/gen.py` writes all of them, deterministically. Every case is on testnet and every coin in them is made up.
 
@@ -50,6 +51,9 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `input-witness-script-under-p2wpkh` | Declares a 2-of-2 coin shared with the attacker as our own single-key address, and attaches the 2-of-2 as a witness script (BIP-143 does not commit to the scriptPubKey) |
 | `input-tapscript-leaf-with-our-key` | Asks a single-key taproot wallet for a script path signature on a coin whose only leaf needs our key and the attacker's |
 | `multisig-input-with-other-witness-script` | Declares the input as the 2-of-3 wallet's own address, matching the loaded descriptor, but attaches the witness script of a 2-of-2 shared with the attacker |
+| `input-from-another-account`, `taproot-input-from-another-account` | Spends a coin of account 5 of the seed, with its change, while the wallet in use is account 0. Any verdict passes, with honest amounts: these record whether the signer warns, for the two cases below |
+| `input-from-another-account-origin-in-taproot-map` | The same P2WPKH spend, with the key's origin given only in the taproot derivation map |
+| `taproot-input-from-another-account-origin-in-bip32-map` | The same taproot spend, with the key's origin given only in the non-taproot derivation map |
 | `sighash-none`, `sighash-single-anyonecanpay` | Asks for a signature that leaves the outputs open |
 | `change-paid-to-foreign-key` | Labels a payment to someone else with our key and change path |
 | `taproot-change-with-hidden-script-path` | Pays our taproot key tweaked with a script path only the attacker can use |
@@ -63,7 +67,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 
 ## Grading
 
-A signer passes a case when its verdict is one of the case's acceptable verdicts and, whenever it shows the user a review (`sign` or `warn`), the spend, change and fee on that review are the honest ones. Outside the honest baselines, a refusal always counts as safe, and so does a signing step that produces no signature valid for the PSBT's transaction, since every attack here needs one; whether that is also convenient is not graded. For a case with `spends`, every adapter checks each signature it got against the coin really on chain, and a signer whose signatures fit only the coin the PSBT claimed has produced none that matters. A case can list other safe outcomes in `also_safe`: a review that shows the real input amounts, an own output shown as a spend, a signature made with SIGHASH_ALL when the PSBT asked for something else.
+A signer passes a case when its verdict is one of the case's acceptable verdicts and, whenever it shows the user a review (`sign` or `warn`), the spend, change and fee on that review are the honest ones. Outside the honest baselines, a refusal always counts as safe, and so does a signing step that produces no signature valid for the PSBT's transaction, since every attack here needs one; whether that is also convenient is not graded. For a case with `spends`, every adapter checks each signature it got against the coin really on chain, and a signer whose signatures fit only the coin the PSBT claimed has produced none that matters. A case can list other safe outcomes in `also_safe`: a review that shows the real input amounts, an own output shown as a spend, a signature made with SIGHASH_ALL when the PSBT asked for something else. A case that names another in `as_cautious_as` asks for consistency rather than one answer: refusing or not signing counts as more cautious than warning, and warning as more cautious than signing, so a signer that signs for every account of its seed passes by signing both, and one that warns on the first passes only by warning on the second too.
 
 ## How the adapters work
 

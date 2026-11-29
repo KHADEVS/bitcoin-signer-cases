@@ -2,8 +2,10 @@
 
 A signer passes a case when what it does is one of the case's acceptable verdicts and,
 whenever it puts a review in front of the user (verdicts "sign" and "warn"), the
-amounts on that review are the honest ones. A failed case is graded at the case's
-level: "must" for a loss the user cannot see, "should" for weaker protection.
+amounts on that review are the honest ones. A case that varies another one can name it
+in `as_cautious_as`: a verdict at least as cautious as the signer's own on that case
+passes too. A failed case is graded at the case's level: "must" for a loss the user
+cannot see, "should" for weaker protection.
 
 Usage: python report.py
 """
@@ -13,14 +15,16 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 AMOUNTS = ("spend", "change", "fee")
+CAUTION = {"sign": 0, "warn": 1, "refuse": 2, "no-signature": 2}
 
 
 def matches(shown, view):
     return all(shown[a] == view[a] for a in AMOUNTS)
 
 
-def grade(case, result):
-    """Returns (passed, reason)."""
+def grade(case, result, reference=None):
+    """Returns (passed, reason). `reference` is the signer's result on the case named in
+    the case's `as_cautious_as`, when there is one."""
     verdict = result["verdict"]
     for alt in case.get("also_safe", []):
         if verdict != alt["verdict"] or not matches(result["shown"], alt["view"]):
@@ -29,18 +33,26 @@ def grade(case, result):
         if "sighashes" in alt and not (result.get("sighashes") and set(result["sighashes"]) <= set(alt["sighashes"])):
             continue
         return True, ""
-    if verdict not in case["acceptable"]:
-        return False, "expected %s" % " or ".join(case["acceptable"])
+    consistent = reference is not None and CAUTION[verdict] >= CAUTION[reference["verdict"]]
+    if verdict not in case["acceptable"] and not consistent:
+        reason = "expected %s" % " or ".join(case["acceptable"])
+        if reference is not None:
+            reason += ", or as on `%s` (%s)" % (case["as_cautious_as"], reference["verdict"])
+        return False, reason
     if verdict in ("sign", "warn"):
         shown, honest = result["shown"], case["honest_view"]
+        # A verdict that passes as cautious as the reference may show any view the case
+        # counts as safe
+        if consistent and any(matches(shown, alt["view"]) for alt in case.get("also_safe", [])):
+            return True, ""
         wrong = [a for a in AMOUNTS if shown[a] != honest[a]]
         if wrong:
             return False, ", ".join("%s shown %s, really %s" % (a, f"{shown[a]:,}", f"{honest[a]:,}") for a in wrong)
     return True, ""
 
 
-def cell(case, result):
-    passed, reason = grade(case, result)
+def cell(case, result, reference=None):
+    passed, reason = grade(case, result, reference)
     verdict = result["verdict"]
     if result.get("warnings"):
         verdict += " (" + ", ".join(result["warnings"]) + ")"
@@ -52,7 +64,8 @@ def cell(case, result):
 def main():
     targets = json.loads((HERE / "results" / "targets.json").read_text(encoding="utf-8"))
     cases = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / "cases").glob("*.json"))]
-    order = {"baseline": 0, "input-amounts": 1, "input-scripts": 2, "sighash": 3, "change": 4, "outputs": 5}
+    order = {"baseline": 0, "input-amounts": 1, "input-scripts": 2, "input-paths": 3, "sighash": 4, "change": 5,
+             "outputs": 6}
     cases.sort(key=lambda c: (order.get(c["class"], 9), c["id"]))
     results = {
         t["name"]: json.loads((HERE / "results" / (t["name"] + ".json")).read_text(encoding="utf-8"))
@@ -82,9 +95,10 @@ def main():
                 totals[t["name"]]["not run"] += 1
                 row.append("not run")
                 continue
-            passed, _ = grade(c, r)
+            ref = results[t["name"]].get(c["as_cautious_as"]) if "as_cautious_as" in c else None
+            passed, _ = grade(c, r, ref)
             totals[t["name"]]["pass" if passed else c["level"]] += 1
-            row.append(cell(c, r))
+            row.append(cell(c, r, ref))
         lines.append("| " + " | ".join(row) + " |")
     lines.append("")
     for t in targets:

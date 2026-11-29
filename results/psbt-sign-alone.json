@@ -111,6 +111,32 @@
     "verdict": "sign",
     "warnings": []
   },
+  "input-from-another-account": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "input-from-another-account-origin-in-taproot-map": {
+    "detail": "no signature added",
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "stage": "signing",
+    "verdict": "no-signature",
+    "warnings": []
+  },
   "input-tapscript-leaf-with-our-key": {
     "shown": {
       "change": 390000,
@@ -269,6 +295,32 @@
     ],
     "stage": "signed",
     "verdict": "sign",
+    "warnings": []
+  },
+  "taproot-input-from-another-account": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [
+      0
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "taproot-input-from-another-account-origin-in-bip32-map": {
+    "detail": "no signature added",
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "stage": "signing",
+    "verdict": "no-signature",
     "warnings": []
   },
   "witness-utxo-disagrees-with-prev-tx": {

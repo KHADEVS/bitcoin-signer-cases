@@ -1,0 +1,51 @@
+{
+  "id": "taproot-input-from-another-account",
+  "class": "input-paths",
+  "title": "Taproot input from another account of the same seed",
+  "level": "should",
+  "acceptable": [
+    "sign",
+    "warn",
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2tr",
+    "account": "m/86h/1h/0h"
+  },
+  "psbt": "cHNidP8BAH0CAAAAAfuHHGDbZrM/vVl9pe7pMFcIDABCCYkW/IuXTtSPbQpxAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAACJRIBrPZ1ln0+K+mAxYApDJIGnGJBjdj/JYKIVXTrMX6pS3AAAAAAABAF4CAAAAAT44Y1DPmbBEnZxb6oI8+rn5N2ryMlcpntbazrzMsnq0AAAAAAD/////AUBCDwAAAAAAIlEgivzM2HRiKRlDfzZfL8UCr8pgh6zufQwLGL8oDPGee8EAAAAAAQErQEIPAAAAAAAiUSCK/MzYdGIpGUN/Nl8vxQKvymCHrO59DAsYvygM8Z57wSEWCRG9WfUc/ZqasyZVFQIIKhNWiEeACnuNzbL6FkUCgJIZAHPF2gpWAACAAQAAgAUAAIAAAAAAAAAAAAEXIAkRvVn1HP2amrMmVRUCCCoTVohHgAp7jc2y+hZFAoCSAAABBSBsH2EHCts6fcNAX5U6JMPjCEgfin5WQ+A8d234DI90eCEHbB9hBwrbOn3DQF+VOiTD4whIH4p+VkPgPHdt+AyPdHgZAHPF2gpWAACAAQAAgAUAAIABAAAAAAAAAAA=",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "The coin being spent is at account 5 of our seed, and so is the change, while the wallet the user loaded is account 0. The user approves spending a coin the wallet in use does not show: savings kept in another account, for instance. The key origin is in the map that fits the input.",
+  "rule": "A signer that works with one account warns, or refuses; one that signs for the whole seed signs. Either passes: this case records which, for the case that gives the same origin in the other map.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/selfcustody/krux/pull/1020"
+  ],
+  "also_safe": [
+    {
+      "verdict": "sign",
+      "view": {
+        "inputs": 1000000,
+        "spend": 990000,
+        "change": 0,
+        "fee": 10000
+      }
+    },
+    {
+      "verdict": "warn",
+      "view": {
+        "inputs": 1000000,
+        "spend": 990000,
+        "change": 0,
+        "fee": 10000
+      }
+    }
+  ]
+}

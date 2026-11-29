@@ -1,0 +1,51 @@
+{
+  "id": "input-from-another-account",
+  "class": "input-paths",
+  "title": "Input from another account of the same seed",
+  "level": "should",
+  "acceptable": [
+    "sign",
+    "warn",
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wpkh",
+    "account": "m/84h/1h/0h"
+  },
+  "psbt": "cHNidP8BAHECAAAAAS3bGyXsJdb+L2XiVyZ3bF29OLsUq73ifcqC1iHbodY9AAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFN1jcByXjwxYrSzB4+XTy4xWITYNAAAAAAABAFICAAAAAauckPEIA7jZ1n+MvBs8A5r1L4hBMCQpTfCzfysEbU66AAAAAAD/////AUBCDwAAAAAAFgAU6BFWRzlHcKMAL0ta5CPA/nV1+1oAAAAAAQEfQEIPAAAAAAAWABToEVZHOUdwowAvS1rkI8D+dXX7WiIGAi9EixTqF2JLTltpy7tR4gaqjDZH/45Cb32b4SreophLGHPF2gpUAACAAQAAgAUAAIAAAAAAAAAAAAAAIgIDOarVbMljx2fo+t7+f9kf7laAyfLR5C/6Yo9xGtYiAeYYc8XaClQAAIABAACABQAAgAEAAAAAAAAAAA==",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "The coin being spent is at account 5 of our seed, and so is the change, while the wallet the user loaded is account 0. The user approves spending a coin the wallet in use does not show: savings kept in another account, for instance. The key origin is in the map that fits the input.",
+  "rule": "A signer that works with one account warns, or refuses; one that signs for the whole seed signs. Either passes: this case records which, for the case that gives the same origin in the other map.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/selfcustody/krux/pull/1020"
+  ],
+  "also_safe": [
+    {
+      "verdict": "sign",
+      "view": {
+        "inputs": 1000000,
+        "spend": 990000,
+        "change": 0,
+        "fee": 10000
+      }
+    },
+    {
+      "verdict": "warn",
+      "view": {
+        "inputs": 1000000,
+        "spend": 990000,
+        "change": 0,
+        "fee": 10000
+      }
+    }
+  ]
+}

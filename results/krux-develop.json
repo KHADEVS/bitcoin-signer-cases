@@ -89,6 +89,31 @@
       "fee": 10000
     }
   },
+  "input-from-another-account-origin-in-taproot-map": {
+    "verdict": "no-signature",
+    "stage": "signing",
+    "detail": "ValueError: cannot sign",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "input-from-another-account": {
+    "verdict": "warn",
+    "stage": "signed",
+    "warnings": [
+      "path_mismatch"
+    ],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
   "input-tapscript-leaf-with-our-key": {
     "verdict": "sign",
     "stage": "signed",
@@ -187,6 +212,30 @@
     "verdict": "sign",
     "stage": "signed",
     "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "taproot-input-from-another-account-origin-in-bip32-map": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "taproot-input-from-another-account": {
+    "verdict": "warn",
+    "stage": "signed",
+    "warnings": [
+      "path_mismatch"
+    ],
     "shown": {
       "inputs": 1000000,
       "spend": 990000,

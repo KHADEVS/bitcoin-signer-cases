@@ -139,7 +139,7 @@ CASES = []
 
 
 def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, rule, refs, descriptor=None,
-         also_safe=None, spends=None):
+         also_safe=None, spends=None, as_cautious_as=None):
     """`also_safe` lists other outcomes that pass, as (verdict, view) or (verdict, view,
     sighashes): a signer that does not recognise an output as its own and shows it as a
     spend is not hiding anything, and one that signs with SIGHASH_ALL whatever the PSBT
@@ -147,7 +147,10 @@ def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, r
 
     `spends` lists, input by input, the coins really on chain as (output, witness script
     or None). It is given when the PSBT misstates them, or when the coin is not one the
-    wallet owns: a signature then counts only if it is valid for that coin."""
+    wallet owns: a signature then counts only if it is valid for that coin.
+
+    `as_cautious_as` names the case this one varies: a verdict at least as cautious as the
+    signer's own on that case passes too."""
     wallet = {
         "mnemonic": MNEMONIC,
         "network": "testnet",
@@ -187,6 +190,8 @@ def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, r
             if len(alt) > 2:
                 item["sighashes"] = alt[2]
             entry["also_safe"].append(item)
+    if as_cautious_as is not None:
+        entry["as_cautious_as"] = as_cautious_as
     CASES.append(entry)
 
 
@@ -589,6 +594,104 @@ case(
     "that asks for a script path signature.",
     [BIP341, BIP342, KRUX_1015],
     spends=[(real, None)],
+)
+
+
+# --- Input paths: a coin of another account of the same seed, which the wallet in use
+# does not show. The seed can sign for it; the question is whether the user is told.
+
+KRUX_1020 = "https://github.com/selfcustody/krux/pull/1020"
+EMBIT_189 = "https://github.com/diybitcoinhardware/embit/pull/189"
+BIP371 = "https://github.com/bitcoin/bips/blob/master/bip-0371.mediawiki"
+
+
+def other_account_input(tag, script_type, origin_map):
+    """A spend of one coin at account 5 of our seed, with its key origin in `origin_map`
+    only ("bip32" or "taproot"), and change back to account 5, as a coordinator spending
+    from that account would send it."""
+    purpose = ACCOUNTS[script_type].split("/")[1]
+    account = "m/%s/1h/5h" % purpose
+    coin = Coin(tag, script_type, account + "/0/0")
+    psbt = build([coin], [send_to_foreign(), change_to(script_type, account + "/1/0")])
+    inp = psbt.inputs[0]
+    inp.bip32_derivations.clear()
+    inp.taproot_bip32_derivations.clear()
+    if origin_map == "taproot":
+        inp.taproot_bip32_derivations[coin.key] = ([], der(coin.path))
+    else:
+        inp.bip32_derivations[coin.key] = der(coin.path)
+    return psbt
+
+
+# A signer that works with one account shows the account 5 change as a spend.
+SHOWN_AS_SPEND = [("sign", truth(COIN, SEND + CHANGE, 0)), ("warn", truth(COIN, SEND + CHANGE, 0))]
+
+CONTROL_ATTACK = (
+    "The coin being spent is at account 5 of our seed, and so is the change, while the wallet "
+    "the user loaded is account 0. The user approves spending a coin the wallet in use does not "
+    "show: savings kept in another account, for instance. The key origin is in the map that "
+    "fits the input."
+)
+CONTROL_RULE = (
+    "A signer that works with one account warns, or refuses; one that signs for the whole seed "
+    "signs. Either passes: this case records which, for the case that gives the same origin in "
+    "the other map."
+)
+OTHER_MAP_RULE = (
+    "Handle the input as when its origin is in the map that fits it: a signer that warns about "
+    "the path there warns here too, or does not sign from this map at all."
+)
+
+for script_type, name in (("p2wpkh", "input-from-another-account"), ("p2tr", "taproot-input-from-another-account")):
+    case(
+        name,
+        "input-paths",
+        ("Taproot input" if script_type == "p2tr" else "Input") + " from another account of the same seed",
+        "should",
+        ["sign", "warn", "refuse"],
+        script_type,
+        other_account_input(name, script_type, "taproot" if script_type == "p2tr" else "bip32"),
+        truth(COIN, SEND, CHANGE),
+        CONTROL_ATTACK,
+        CONTROL_RULE,
+        [BIP174, KRUX_1020],
+        also_safe=SHOWN_AS_SPEND,
+    )
+
+case(
+    "input-from-another-account-origin-in-taproot-map",
+    "input-paths",
+    "Segwit input from another account, its origin given only in the taproot map",
+    "should",
+    ["warn", "refuse"],
+    "p2wpkh",
+    other_account_input("input-from-another-account-origin-in-taproot-map", "p2wpkh", "taproot"),
+    truth(COIN, SEND, CHANGE),
+    "The spend of `input-from-another-account`, with the key origin given only in the taproot "
+    "derivation map, which BIP-371 does not define for a P2WPKH input. A signer that takes keys "
+    "from both maps but checks paths in one signs without the warning it shows otherwise.",
+    OTHER_MAP_RULE,
+    [BIP174, BIP371, KRUX_1020, EMBIT_189],
+    also_safe=SHOWN_AS_SPEND[1:],
+    as_cautious_as="input-from-another-account",
+)
+
+case(
+    "taproot-input-from-another-account-origin-in-bip32-map",
+    "input-paths",
+    "Taproot input from another account, its origin given only in the non-taproot map",
+    "should",
+    ["warn", "refuse"],
+    "p2tr",
+    other_account_input("taproot-input-from-another-account-origin-in-bip32-map", "p2tr", "bip32"),
+    truth(COIN, SEND, CHANGE),
+    "The spend of `taproot-input-from-another-account`, with the key origin given only in the "
+    "non-taproot derivation map. A signer that takes a taproot input's keys from both maps but "
+    "checks its path in the taproot map sees no path at all.",
+    OTHER_MAP_RULE,
+    [BIP174, BIP371, KRUX_1020, EMBIT_189],
+    also_safe=SHOWN_AS_SPEND[1:],
+    as_cautious_as="taproot-input-from-another-account",
 )
 
 

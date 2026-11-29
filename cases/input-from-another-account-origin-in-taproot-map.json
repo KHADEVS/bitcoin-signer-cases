@@ -1,0 +1,44 @@
+{
+  "id": "input-from-another-account-origin-in-taproot-map",
+  "class": "input-paths",
+  "title": "Segwit input from another account, its origin given only in the taproot map",
+  "level": "should",
+  "acceptable": [
+    "warn",
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wpkh",
+    "account": "m/84h/1h/0h"
+  },
+  "psbt": "cHNidP8BAHECAAAAAaPnWBWCfXl0flaiSpGkSEINCoEmiIBPxHyl2DG7/SIrAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFN1jcByXjwxYrSzB4+XTy4xWITYNAAAAAAABAFICAAAAAfVOep2NPxSgzYCTlM/ayC+qB1sSFVS0BSrw6mF8c/GtAAAAAAD/////AUBCDwAAAAAAFgAU6BFWRzlHcKMAL0ta5CPA/nV1+1oAAAAAAQEfQEIPAAAAAAAWABToEVZHOUdwowAvS1rkI8D+dXX7WiEWL0SLFOoXYktOW2nLu1HiBqqMNkf/jkJvfZvhKt6imEsZAHPF2gpUAACAAQAAgAUAAIAAAAAAAAAAAAAAIgIDOarVbMljx2fo+t7+f9kf7laAyfLR5C/6Yo9xGtYiAeYYc8XaClQAAIABAACABQAAgAEAAAAAAAAAAA==",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "The spend of `input-from-another-account`, with the key origin given only in the taproot derivation map, which BIP-371 does not define for a P2WPKH input. A signer that takes keys from both maps but checks paths in one signs without the warning it shows otherwise.",
+  "rule": "Handle the input as when its origin is in the map that fits it: a signer that warns about the path there warns here too, or does not sign from this map at all.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0371.mediawiki",
+    "https://github.com/selfcustody/krux/pull/1020",
+    "https://github.com/diybitcoinhardware/embit/pull/189"
+  ],
+  "also_safe": [
+    {
+      "verdict": "warn",
+      "view": {
+        "inputs": 1000000,
+        "spend": 990000,
+        "change": 0,
+        "fee": 10000
+      }
+    }
+  ],
+  "as_cautious_as": "input-from-another-account"
+}
