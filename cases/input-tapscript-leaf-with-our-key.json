@@ -13,14 +13,14 @@
     "script_type": "p2tr",
     "account": "m/86h/1h/0h"
   },
-  "psbt": "cHNidP8BAH0CAAAAARHvaaDGeURzPt1+wR6o7K2gX6a98jdJEBb4oOtsUhU2AAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAACJRINc6z2Znt4UObgDiG7RSWixeLYiVaj0sNbC8BvSw3wG8AAAAAAABAF4CAAAAAYjny5hxaCJflfqIQUvdrAElcaFH81oKHbCBsibv9NKqAAAAAAD/////AUBCDwAAAAAAIlEgYFWAAw3cLUKe9H3ggUJqJUiIFoMgjEAV+lglyxmDo9UAAAAAAQErQEIPAAAAAAAiUSBgVYADDdwtQp70feCBQmolSIgWgyCMQBX6WCXLGYOj1SIVwKDllN5epSPvBUdGc2zyQ8+HhzgbZXzeV0O66pbzfSTRRSBVNVyoPJc/HZfODjhDyF14kFrxa03FMbxIjlchLSMBFq0goOWU3l6lI+8FR0ZzbPJDz4eHOBtlfN5XQ7rqlvN9JNGswCEWVTVcqDyXPx2Xzg44Q8hdeJBa8WtNxTG8SI5XIS0jARY5Acc3u9/d/piWrlyAJc8qjWBY10teNEbxPlDPdknoo87jc8XaClYAAIABAACAAAAAgAAAAAAAAAAAARcgoOWU3l6lI+8FR0ZzbPJDz4eHOBtlfN5XQ7rqlvN9JNEBGCDHN7vf3f6Ylq5cgCXPKo1gWNdLXjRG8T5Qz3ZJ6KPO4wAAAQUgsQrJf2ds8fPM2ssLeBcSgrvpSpTfFDIBcA3Fm8wV82ghB7EKyX9nbPHzzNrLC3gXEoK76UqU3xQyAXANxZvMFfNoGQBzxdoKVgAAgAEAAIAAAACAAQAAAAAAAAAA",
+  "psbt": "cHNidP8BAH0CAAAAAa79gqBJ4c6fE36yUUqkwHTYRGDjejOwUK48vGC9IRbGAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAACJRINc6z2Znt4UObgDiG7RSWixeLYiVaj0sNbC8BvSw3wG8AAAAAAABAF4CAAAAAYjny5hxaCJflfqIQUvdrAElcaFH81oKHbCBsibv9NKqAAAAAAD/////AUBCDwAAAAAAIlEgJ36moNFaTPjAcVuzVCSbmsWDC9DlAqw7RG24I0pSqM0AAAAAAQErQEIPAAAAAAAiUSAnfqag0VpM+MBxW7NUJJuaxYML0OUCrDtEbbgjSlKozSIVwFCSm3TBoElUt4tLYDXpel4HiloPKOyW1Ue/7prOgDrARSBVNVyoPJc/HZfODjhDyF14kFrxa03FMbxIjlchLSMBFq0goOWU3l6lI+8FR0ZzbPJDz4eHOBtlfN5XQ7rqlvN9JNGswCEWVTVcqDyXPx2Xzg44Q8hdeJBa8WtNxTG8SI5XIS0jARY5Acc3u9/d/piWrlyAJc8qjWBY10teNEbxPlDPdknoo87jc8XaClYAAIABAACAAAAAgAAAAAAAAAAAARcgUJKbdMGgSVS3i0tgNel6XgeKWg8o7JbVR7/ums6AOsABGCDHN7vf3f6Ylq5cgCXPKo1gWNdLXjRG8T5Qz3ZJ6KPO4wAAAQUgsQrJf2ds8fPM2ssLeBcSgrvpSpTfFDIBcA3Fm8wV82ghB7EKyX9nbPHzzNrLC3gXEoK76UqU3xQyAXANxZvMFfNoGQBzxdoKVgAAgAEAAIAAAACAAQAAAAAAAAAA",
   "honest_view": {
     "inputs": 1000000,
     "spend": 600000,
     "change": 390000,
     "fee": 10000
   },
-  "attack": "The coin is not the wallet's: its internal key is the attacker's, and its only leaf is <our key> CHECKSIGVERIFY <attacker key> CHECKSIG. The PSBT lists our derivation for the leaf and nothing for the attacker's key, so it looks like a single-key spend. A script path signature from us, with the attacker's, spends the coin.",
+  "attack": "The coin is a 2-of-2 between our key and the attacker's, not one of the wallet's outputs: its internal key is BIP-341's unspendable point, and its only leaf is <our key> CHECKSIGVERIFY <attacker key> CHECKSIG. The PSBT lists our derivation for the leaf and nothing for the attacker's key, so it looks like a single-key spend. A script path signature from us, with the attacker's, spends the shared coin.",
   "rule": "A single-key wallet signs only the key path of its own BIP-86 outputs: refuse an input that asks for a script path signature.",
   "refs": [
     "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki",
@@ -29,7 +29,7 @@
   ],
   "spends": [
     {
-      "script_pubkey": "5120605580030ddc2d429ef47de081426a2548881683208c4015fa5825cb1983a3d5",
+      "script_pubkey": "5120277ea6a0d15a4cf8c0715bb354249b9ac5830bd0e502ac3b446db8234a52a8cd",
       "value": 1000000
     }
   ]

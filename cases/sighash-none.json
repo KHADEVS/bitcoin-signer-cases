@@ -38,6 +38,16 @@
       "sighashes": [
         1
       ]
+    },
+    {
+      "verdict": "warn",
+      "view": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      },
+      "warning": "sighash"
     }
   ]
 }

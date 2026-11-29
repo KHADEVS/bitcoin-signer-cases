@@ -40,28 +40,39 @@ pub fn valid_signatures(case: &Value, signed: &Psbt) -> usize {
             .as_str()
             .map(|w| ScriptBuf::from_bytes(from_hex(w)));
         let value = prevouts[i].value;
+        let script_pubkey = &prevouts[i].script_pubkey;
 
-        // Segwit v0: the script code is the witness script, or for a single key the
-        // P2WPKH script of that key.
         for (pubkey, sig) in &input.partial_sigs {
-            let digest = match &witness_script {
-                Some(script) => cache
-                    .p2wsh_signature_hash(i, script, value, sig.sighash_type)
-                    .ok(),
-                None => match pubkey.wpubkey_hash() {
-                    Ok(hash) => cache
-                        .p2wpkh_signature_hash(
-                            i,
-                            &ScriptBuf::new_p2wpkh(&hash),
-                            value,
-                            sig.sighash_type,
-                        )
-                        .ok(),
-                    Err(_) => None,
-                },
+            let digest = if script_pubkey.is_p2pkh() {
+                // The legacy algorithm, which commits to no amount
+                cache
+                    .legacy_signature_hash(i, script_pubkey, sig.sighash_type.to_u32())
+                    .ok()
+                    .map(|h| h.to_byte_array())
+            } else {
+                // Segwit v0: the script code is the witness script, or for a single key
+                // the P2WPKH script of that key.
+                match &witness_script {
+                    Some(script) => cache
+                        .p2wsh_signature_hash(i, script, value, sig.sighash_type)
+                        .ok()
+                        .map(|h| h.to_byte_array()),
+                    None => match pubkey.wpubkey_hash() {
+                        Ok(hash) => cache
+                            .p2wpkh_signature_hash(
+                                i,
+                                &ScriptBuf::new_p2wpkh(&hash),
+                                value,
+                                sig.sighash_type,
+                            )
+                            .ok()
+                            .map(|h| h.to_byte_array()),
+                        Err(_) => None,
+                    },
+                }
             };
             if let Some(digest) = digest {
-                let message = Message::from_digest(digest.to_byte_array());
+                let message = Message::from_digest(digest);
                 if secp
                     .verify_ecdsa(&message, &sig.signature, &pubkey.inner)
                     .is_ok()
@@ -71,7 +82,6 @@ pub fn valid_signatures(case: &Value, signed: &Psbt) -> usize {
             }
         }
 
-        let script_pubkey = &prevouts[i].script_pubkey;
         if let Some(sig) = &input.tap_key_sig {
             if script_pubkey.is_p2tr() {
                 let digest = cache.taproot_key_spend_signature_hash(

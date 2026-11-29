@@ -30,11 +30,16 @@ def valid_signatures(case, signed: PSBT) -> int:
     count = 0
     for i, (inp, spend) in enumerate(zip(signed.inputs, spends)):
         witness_script = spend.get("witness_script")
+        legacy = script_pubkeys[i].data[:3] == b"\x76\xa9\x14"  # P2PKH
         for pubkey, sig in inp.partial_sigs.items():
-            # Segwit v0: the script code is the witness script, or for a single key the
-            # P2PKH script of that key.
-            code = Script(bytes.fromhex(witness_script)) if witness_script else p2pkh(pubkey)
-            digest = tx.sighash_segwit(i, code, values[i], sighash=sig[-1])
+            if legacy:
+                # The legacy algorithm, which commits to no amount
+                digest = tx.sighash_legacy(i, script_pubkeys[i], sighash=sig[-1])
+            else:
+                # Segwit v0: the script code is the witness script, or for a single key
+                # the P2PKH script of that key.
+                code = Script(bytes.fromhex(witness_script)) if witness_script else p2pkh(pubkey)
+                digest = tx.sighash_segwit(i, code, values[i], sighash=sig[-1])
             if pubkey.verify(ec.Signature.parse(sig[:-1]), digest):
                 count += 1
         # The key path signature has its own field in newer embit; embit 0.8.0 writes it

@@ -32,6 +32,9 @@ def grade(case, result, reference=None):
         # A sighash condition holds only if the adapter reports what it signed with
         if "sighashes" in alt and not (result.get("sighashes") and set(result["sighashes"]) <= set(alt["sighashes"])):
             continue
+        # A warning condition holds only if one of the warnings shown names it
+        if "warning" in alt and not any(alt["warning"].lower() in w.lower() for w in result.get("warnings") or []):
+            continue
         return True, ""
     consistent = reference is not None and CAUTION[verdict] >= CAUTION[reference["verdict"]]
     if verdict not in case["acceptable"] and not consistent:

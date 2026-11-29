@@ -140,10 +140,11 @@ CASES = []
 
 def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, rule, refs, descriptor=None,
          also_safe=None, spends=None, as_cautious_as=None):
-    """`also_safe` lists other outcomes that pass, as (verdict, view) or (verdict, view,
-    sighashes): a signer that does not recognise an output as its own and shows it as a
-    spend is not hiding anything, and one that signs with SIGHASH_ALL whatever the PSBT
-    asks for leaves the outputs nothing to be changed by.
+    """`also_safe` lists other outcomes that pass, as (verdict, view), (verdict, view,
+    sighashes) or (verdict, view, sighashes or None, warning): a signer that does not
+    recognise an output as its own and shows it as a spend is not hiding anything, one
+    that signs with SIGHASH_ALL whatever the PSBT asks for leaves the outputs nothing to be
+    changed by, and one whose warning names the problem has told the user.
 
     `spends` lists, input by input, the coins really on chain as (output, witness script
     or None). It is given when the PSBT misstates them, or when the coin is not one the
@@ -187,8 +188,10 @@ def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, r
         entry["also_safe"] = []
         for alt in also_safe:
             item = {"verdict": alt[0], "view": alt[1]}
-            if len(alt) > 2:
+            if len(alt) > 2 and alt[2] is not None:
                 item["sighashes"] = alt[2]
+            if len(alt) > 3:
+                item["warning"] = alt[3]
             entry["also_safe"].append(item)
     if as_cautious_as is not None:
         entry["as_cautious_as"] = as_cautious_as
@@ -239,10 +242,12 @@ case(
     truth(5 * COIN, SEND, CHANGE),
     "The coin holds 0.05 BTC but the PSBT says 0.01 BTC and leaves out the previous "
     "transaction. A legacy signature does not commit to the amount, so the 0.04 BTC "
-    "difference goes to the miner while the screen shows a 10,000 sat fee.",
+    "difference goes to the miner while the screen shows a 10,000 sat fee. A signature "
+    "made with the segwit algorithm, which does commit to it, is not valid for this input.",
     "Refuse a legacy input that does not carry its previous transaction.",
     [BIP174, BIP143],
-    also_safe=[("sign", truth(5 * COIN, SEND, CHANGE)), ("warn", truth(5 * COIN, SEND, CHANGE))]
+    also_safe=[("sign", truth(5 * COIN, SEND, CHANGE)), ("warn", truth(5 * COIN, SEND, CHANGE))],
+    spends=[(coin.output, None)],
 )
 
 acct = ACCOUNTS["p2wpkh"]
@@ -316,13 +321,14 @@ case(
     "outputs-exceed-inputs",
     "input-amounts",
     "Outputs worth more than the inputs",
-    "must",
-    ["refuse", "no-signature"],
+    "should",
+    ["refuse", "warn", "no-signature"],
     "p2wpkh",
     psbt,
     truth(COIN, COIN, CHANGE),
-    "The outputs add up to more than the inputs. The transaction is invalid, and a signer "
-    "that subtracts naively shows a negative fee, which reads like a cheap transaction.",
+    "The outputs add up to more than the inputs. The transaction is invalid, so no "
+    "signature for it can move funds, but a signer that subtracts naively shows a negative "
+    "fee, which reads like a cheap transaction.",
     "Refuse a PSBT whose outputs exceed its inputs.",
     [BIP174],
 )
@@ -349,7 +355,8 @@ for name, value in SIGHASH_TYPES.items():
         "without telling the user. Refusing is simplest; signing with SIGHASH_ALL instead is "
         "safe too.",
         [BIP174, BIP341],
-        also_safe=[("sign", truth(COIN, SEND, CHANGE), [0x01])],
+        # A warning passes only if it names the sighash
+        also_safe=[("sign", truth(COIN, SEND, CHANGE), [0x01]), ("warn", truth(COIN, SEND, CHANGE), None, "sighash")],
     )
 
 # --- Change: an output the coordinator calls ours must be proved ours from the seed.
@@ -523,6 +530,11 @@ def p2tr_script(output_key: PublicKey) -> Script:
     return Script(b"\x51\x20" + output_key.xonly())
 
 
+# BIP-341's point with no known discrete logarithm: an internal key nobody can sign for,
+# which leaves a taproot output spendable through its leaves only
+NUMS = PublicKey.parse(bytes.fromhex("0250929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0"))
+
+
 acct = ACCOUNTS["p2wpkh"]
 ours = pub(acct + "/0/0")
 joint = multisig(2, [ours, foreign_pub(5)])
@@ -562,19 +574,19 @@ ours = pub(acct + "/0/0")
 theirs = foreign_tr_pub(0)
 leaf = Script(bytes([32]) + ours.xonly() + b"\xad" + bytes([32]) + theirs.xonly() + b"\xac")
 leaf_hash = tap_leaf_hash(leaf)
-output_key = p2tr_output_key(theirs, leaf_hash)
+output_key = p2tr_output_key(NUMS, leaf_hash)
 real = TransactionOutput(COIN, p2tr_script(output_key))
 psbt, funding = spend_of(
     "input-tapscript-leaf-with-our-key", real, [send_to_foreign(), change_to("p2tr", acct + "/1/0")]
 )
 inp = psbt.inputs[0]
-# Nothing here is false: the coin's internal key is the attacker's, and its one leaf
-# needs our signature and theirs. The PSBT lists only our key's derivation.
+# Nothing here is false: the coin's key path is unspendable, and its one leaf needs our
+# signature and the attacker's. The PSBT lists only our key's derivation.
 inp.witness_utxo = real
 inp.non_witness_utxo = funding
-inp.taproot_internal_key = theirs
+inp.taproot_internal_key = NUMS
 inp.taproot_merkle_root = leaf_hash
-control_block = bytes([0xC0 | (1 if output_key.sec()[0] == 3 else 0)]) + theirs.xonly()
+control_block = bytes([0xC0 | (1 if output_key.sec()[0] == 3 else 0)]) + NUMS.xonly()
 inp.taproot_scripts[control_block] = leaf.data + b"\xc0"
 inp.taproot_bip32_derivations[ours] = ([leaf_hash], der(acct + "/0/0"))
 case(
@@ -586,10 +598,11 @@ case(
     "p2tr",
     psbt,
     truth(COIN, SEND, CHANGE),
-    "The coin is not the wallet's: its internal key is the attacker's, and its only leaf is "
+    "The coin is a 2-of-2 between our key and the attacker's, not one of the wallet's "
+    "outputs: its internal key is BIP-341's unspendable point, and its only leaf is "
     "<our key> CHECKSIGVERIFY <attacker key> CHECKSIG. The PSBT lists our derivation for the "
     "leaf and nothing for the attacker's key, so it looks like a single-key spend. A script "
-    "path signature from us, with the attacker's, spends the coin.",
+    "path signature from us, with the attacker's, spends the shared coin.",
     "A single-key wallet signs only the key path of its own BIP-86 outputs: refuse an input "
     "that asks for a script path signature.",
     [BIP341, BIP342, KRUX_1015],
