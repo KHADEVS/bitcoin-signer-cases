@@ -128,6 +128,9 @@ def run_case(case, k):
     except Exception as e:
         return {"verdict": "no-signature", "stage": "signing", "detail": "%s: %s" % (type(e).__name__, e),
                 "warnings": warnings, "shown": shown}
+    if "spends" in case and onchain.valid_signatures(case, signer.psbt) == 0:
+        return {"verdict": "no-signature", "stage": "signing", "detail": onchain.NOT_FOR_THE_COIN,
+                "warnings": warnings, "shown": shown}
 
     return {"verdict": "warn" if warnings else "sign", "stage": "signed", "warnings": warnings, "shown": shown}
 
@@ -135,7 +138,10 @@ def run_case(case, k):
 def main():
     checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
     install_stand_ins(checkout)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # onchain.py, next to this file
 
+    global onchain
+    import onchain
     from embit.networks import NETWORKS
     from krux.key import TYPE_MULTISIG, TYPE_SINGLESIG, Key
     from krux.psbt import SPEND, PSBTSigner

@@ -1,0 +1,38 @@
+{
+  "id": "multisig-input-with-other-witness-script",
+  "class": "input-scripts",
+  "title": "Multisig input declared as the wallet's own, carrying another witness script",
+  "level": "must",
+  "acceptable": [
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wsh",
+    "account": "m/48h/1h/0h/2h",
+    "descriptor": "wsh(sortedmulti(2,[73c5da0a/48h/1h/0h/2h]tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ/<0;1>/*,[2849e5c5/48h/1h/0h/2h]tpubDFWLfJQr8KojD7QLjiUchL92y3aLmkTvxD4GFinANC1NFDCLscZdTmgvUUmT9kVMgad7NksBRHZMVEKqNR25r3Rwk6gMmLwLaHybkt4bhz1/<0;1>/*,[bc8d5dcb/48h/1h/0h/2h]tpubDF4rMdBgS4jeWhDkdAtBpSaHTVNJr4w86gSz4T7jgUnmzyGuF86rDjY23PSf22DNq6EvzDf3rBMyYhvVMBMsC3DG4P38XRCDhdTjzY6znKu/<0;1>/*))#8ykrqhm4"
+  },
+  "psbt": "cHNidP8BAH0CAAAAARmddpBzazpj6ZGvDq73e1ZVRAqbX4DogEjzDiCAQdKLAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAACIAIBrNjI7WI+ofZdOmxoWYQ8eJLMajNWcysoqE/vIafWHUAAAAAE8BBDWHzwS6wUg5gAAAAh1Pvr3ZZ+GvcUwJl9OPz2cLXOnTAcBEC7zDtqIOt3IcA1aOofNgUZFu0baQw54SqOcGA7KAvTDOXygfKRilU2OqFHPF2gowAACAAQAAgAAAAIACAACATwEENYfPBNmx+W6AAAACMEalRZQaHv3umdAmiiMlESxlKILExrUntvfqUblv22kCTVB2hHdUlnywZJynXcGZatzVahxBBjunDYkfFGZDN9kUKEnlxTAAAIABAACAAAAAgAIAAIBPAQQ1h88Enehj1oAAAAL86z2gfbltXD7aqlWEr94zdkR2XGmaeqVeBArMN9ulUAI7Z+OHgPKBMvGaGZv/3lK695R8M/BFOFj0jjadtScPMRS8jV3LMAAAgAEAAIAAAACAAgAAgAABAStAQg8AAAAAACIAIHTLE8zXapbausjRaZldY1XeZ4X3SzY3ta4dYtQ73ABuAQVHUiEDC5DtLoa61/Kk/pdpu0F9e6nKoRJIB9v7Ni377rZefgEhAtta0679Q8+uCkYLIByifEmpOOCA6ZNJwE8CZFAmBl5AUq4iBgMLkO0uhrrX8qT+l2m7QX17qcqhEkgH2/s2Lfvutl5+ARxzxdoKMAAAgAEAAIAAAACAAgAAgAAAAAAAAAAAIgYDZ+WA6hiDeJECE58KRqrkq4YG0umsgs79CAI0PRxoB/ccKEnlxTAAAIABAACAAAAAgAIAAIAAAAAAAAAAACIGA2btVpxRyMzibOt9S0ior7d/Fp7dSYmucWvgGZ0PsgoGHLyNXcswAACAAQAAgAAAAIACAACAAAAAAAAAAAAAAAEBaVIhAyZbyLg5JhOvj/UUDBeYtHjWYVnHL+dFKVRMFxg1Y9NnIQOcBeFTPXiKxv/u0Fs1dLH7xrgt40E+NXhuD1NRe0fC1SEDoH074LrWPIA10hyXtBCJDT06GdLkA6+z/PxoJqomPHZTriICA6B9O+C61jyANdIcl7QQiQ09OhnS5AOvs/z8aCaqJjx2HHPF2gowAACAAQAAgAAAAIACAACAAQAAAAAAAAAiAgMmW8i4OSYTr4/1FAwXmLR41mFZxy/nRSlUTBcYNWPTZxwoSeXFMAAAgAEAAIAAAACAAgAAgAEAAAAAAAAAIgIDnAXhUz14isb/7tBbNXSx+8a4LeNBPjV4bg9TUXtHwtUcvI1dyzAAAIABAACAAAAAgAIAAIABAAAAAAAAAAA=",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "The input declares the wallet's own 2-of-3 address and the three cosigners' derivations, so it matches the loaded descriptor. Its witness script is a 2-of-2 between our key and the attacker's, which is the coin really being spent. A signer that checks the declared scriptPubKey against the descriptor and signs with the witness script lets the attacker spend the shared coin.",
+  "rule": "Check that the witness script hashes to the input's scriptPubKey, and that it is the script the loaded descriptor derives.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki",
+    "https://github.com/selfcustody/krux/pull/1015",
+    "https://github.com/diybitcoinhardware/embit/pull/191"
+  ],
+  "spends": [
+    {
+      "script_pubkey": "00201c6bdc250ddbe578f3d62ac1564e9c29d1f1f5ff2cc50bea354abbb26c9c2e57",
+      "value": 1000000,
+      "witness_script": "5221030b90ed2e86bad7f2a4fe9769bb417d7ba9caa1124807dbfb362dfbeeb65e7e012102db5ad3aefd43cfae0a460b201ca27c49a938e080e99349c04f02645026065e4052ae"
+    }
+  ]
+}

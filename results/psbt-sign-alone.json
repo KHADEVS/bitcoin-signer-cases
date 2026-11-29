@@ -111,6 +111,30 @@
     "verdict": "sign",
     "warnings": []
   },
+  "input-tapscript-leaf-with-our-key": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "input-witness-script-under-p2wpkh": {
+    "detail": "the signatures are not valid for the coin really being spent (see the case's spends)",
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "stage": "signing",
+    "verdict": "no-signature",
+    "warnings": []
+  },
   "legacy-input-without-prev-tx": {
     "shown": {
       "change": 390000,
@@ -145,6 +169,20 @@
       "fee": 10000,
       "inputs": 1000000,
       "spend": 990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "multisig-input-with-other-witness-script": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
     },
     "sighashes": [
       1

@@ -8,7 +8,8 @@
     "notes": [
       "the latest release, 0.8.7 (July 2026), predates every PSBT check merged since September 2026 and is not tested here.",
       "`op-return-with-value`: since [SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043), merged on 2026-11-27, the review shows each OP_RETURN output and what it burns. At the commit tested before (`5f321768ba`), that value was counted in no total and the case failed.",
-      "`segwit-v0-inputs-without-prev-tx`: documented in `PSBTParser._verify_input_amounts_and_scripts` as a known limitation."
+      "`segwit-v0-inputs-without-prev-tx`: documented in `PSBTParser._verify_input_amounts_and_scripts` as a known limitation.",
+      "the three `input-scripts` cases are refused before review by the input script checks merged in October and November 2026 ([SeedSigner#1047](https://github.com/SeedSigner/seedsigner/pull/1047), [SeedSigner#1060](https://github.com/SeedSigner/seedsigner/pull/1060))."
     ]
   },
   {
@@ -20,7 +21,9 @@
     "notes": [
       "the latest release, 26.09.0 (published in October 2026), is not tested here.",
       "`op-return-with-value`: since [krux#969](https://github.com/selfcustody/krux/pull/969), merged on 2026-11-27, a PSBT with an OP_RETURN output is refused with a message that says so. Before, it was refused through a TypeError during review.",
-      "`change-at-huge-index`: reported to the maintainers privately on 2026-11-18. They confirmed it and asked for a public issue, [krux#999](https://github.com/selfcustody/krux/issues/999). [krux#1000](https://github.com/selfcustody/krux/pull/1000), merged on 2026-11-21, shows the path of each own output and warns about a distant address. At the commit tested before (`bf91b52c61`), the device signed with no warning and the case failed."
+      "`change-at-huge-index`: reported to the maintainers privately on 2026-11-18. They confirmed it and asked for a public issue, [krux#999](https://github.com/selfcustody/krux/issues/999). [krux#1000](https://github.com/selfcustody/krux/pull/1000), merged on 2026-11-21, shows the path of each own output and warns about a distant address. At the commit tested before (`bf91b52c61`), the device signed with no warning and the case failed.",
+      "`input-witness-script-under-p2wpkh` and `multisig-input-with-other-witness-script` are refused at load since the development branch moved to embit's `hardened` branch, which has [embit#191](https://github.com/diybitcoinhardware/embit/pull/191). Before it, Krux signed the first one with a signature valid for the shared coin.",
+      "`input-tapscript-leaf-with-our-key`: signs the script path of a coin whose internal key is not the wallet's. It is the second proof of concept in [krux#1015](https://github.com/selfcustody/krux/pull/1015), open, which refuses it."
     ]
   },
   {
@@ -33,7 +36,9 @@
       "BDK is a library, so the review is what a wallet built on it gets from it: the fee from `PsbtUtils::fee_amount` and the outputs sorted with `Wallet::is_mine`.",
       "`Wallet::sign` is deprecated in 3.2.0, and [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647) removes it for 4.0.",
       "`outputs-exceed-inputs`: `PsbtUtils::fee_amount` panics. Open issue [bdk_wallet#558](https://github.com/bitcoindevkit/bdk_wallet/issues/558), fix in [PR #564](https://github.com/bitcoindevkit/bdk_wallet/pull/564). Counted as a refusal, since a wallet that crashes signs nothing.",
-      "`legacy-input-without-prev-tx`, `segwit-v0-inputs-without-prev-tx` and the sighash cases: the review shows the PSBT's own numbers, then `Wallet::sign` refuses to sign."
+      "`legacy-input-without-prev-tx`, `segwit-v0-inputs-without-prev-tx` and the sighash cases: the review shows the PSBT's own numbers, then `Wallet::sign` refuses to sign.",
+      "the two witness script cases are refused because `SignOptions::default()` asks for the previous transaction (`MissingNonWitnessUtxo`).",
+      "`input-tapscript-leaf-with-our-key`: `Wallet::sign` signs every script path leaf that holds a key of the wallet. This is the documented default, `SignOptions::tap_leaves_options` set to `TapLeavesOptions::All`; a wallet can set it to `None`. Whether the input is one of the wallet's own coins is not checked."
     ]
   },
   {
@@ -43,7 +48,9 @@
     "commit": "0.32.102",
     "library": "`bitcoin::Psbt::sign`, with the same review as bdk-wallet-sign",
     "notes": [
-      "not a wallet: `Psbt::sign` is a low-level primitive that checks neither input amounts nor sighash types, as bdk_wallet#647 notes. This column shows what the checks in psbt-sign-with-checks protect against."
+      "not a wallet: `Psbt::sign` is a low-level primitive that checks neither input amounts nor sighash types, as bdk_wallet#647 notes. This column shows what the checks in psbt-sign-with-checks protect against.",
+      "`multisig-input-with-other-witness-script`: `Psbt::sign` signs with the PSBT's witness script without checking that it hashes to the scriptPubKey, so the signature spends the shared coin. In `input-witness-script-under-p2wpkh` it signs with the declared P2WPKH script instead, and that signature cannot spend the shared coin.",
+      "`input-tapscript-leaf-with-our-key`: signed, as with `Wallet::sign`."
     ]
   },
   {
@@ -53,7 +60,8 @@
     "commit": "38bb925218f03c80826576754060a5b037fbdc2a",
     "library": "`check_prevouts` and `check_sighashes` from `examples/signing_checks.rs`, then `bitcoin::Psbt::sign` 0.32.102",
     "notes": [
-      "the two checks are copied unchanged into `adapters/bdk/src/checks.rs`; the review is the same as bdk-wallet-sign."
+      "the two checks are copied unchanged into `adapters/bdk/src/checks.rs`; the review is the same as bdk-wallet-sign.",
+      "the bdk_wallet#647 checks refuse the two witness script cases, because they require the previous transaction. `input-tapscript-leaf-with-our-key` is signed, as with `Psbt::sign` alone."
     ]
   },
   {
@@ -69,7 +77,8 @@
       "`baseline-p2wsh-multisig`: the 2-of-3 change is not recognised as change and is shown as a second recipient. Nothing is hidden, but the user has to check an address that is their own. The cause is on the host side. Since firmware 2.8.7 ([trezor-firmware#4351](https://github.com/trezor/trezor-firmware/pull/4351)), Trezor ties change to the inputs through a fingerprint of the multisig keys that follows their order, unless the host marks them as sorted (`pubkeys_order = LEXICOGRAPHIC`). HWI 3.2.0 never sets that field and passes the keys in script order, which in a `sortedmulti` wallet changes from one address to the next: here the change lists the three cosigners in the reverse of the input's order. Setting the field when the script's keys are sorted, as Sparrow's Lark has done since [January 2026](https://github.com/sparrowwallet/lark/commit/2bee436b677df34ec932b4b1ec30eee2a5f9a1f4), makes the same emulator treat the change as change and sign. That change is proposed for HWI in [bitcoin-core/HWI#865](https://github.com/bitcoin-core/HWI/pull/865).",
       "the signing protocol carries no sighash type: Trezor signs SIGHASH_ALL whatever the PSBT asks for (the sighash cases).",
       "`legacy-input-without-prev-tx` and `segwit-v0-inputs-without-prev-tx`: the summary shows the PSBT's amounts, then the device asks for the previous transactions, which HWI does not have, and nothing is signed.",
-      "`witness-utxo-disagrees-with-prev-tx`: the device takes the amount from the previous transaction and shows the real fee, 0.0401 TEST, with an \"Unusually high fee\" warning."
+      "`witness-utxo-disagrees-with-prev-tx`: the device takes the amount from the previous transaction and shows the real fee, 0.0401 TEST, with an \"Unusually high fee\" warning.",
+      "the three `input-scripts` cases, added on 29 November 2026, have not been run on the emulator yet."
     ]
   }
 ]

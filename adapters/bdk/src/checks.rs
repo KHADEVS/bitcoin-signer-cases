@@ -109,4 +109,3 @@ pub fn check_sighashes(psbt: &Psbt) -> anyhow::Result<()> {
     }
     Ok(())
 }
-

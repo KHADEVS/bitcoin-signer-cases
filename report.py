@@ -52,7 +52,7 @@ def cell(case, result):
 def main():
     targets = json.loads((HERE / "results" / "targets.json").read_text(encoding="utf-8"))
     cases = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / "cases").glob("*.json"))]
-    order = {"baseline": 0, "input-amounts": 1, "sighash": 2, "change": 3, "outputs": 4}
+    order = {"baseline": 0, "input-amounts": 1, "input-scripts": 2, "sighash": 3, "change": 4, "outputs": 5}
     cases.sort(key=lambda c: (order.get(c["class"], 9), c["id"]))
     results = {
         t["name"]: json.loads((HERE / "results" / (t["name"] + ".json")).read_text(encoding="utf-8"))
@@ -68,14 +68,20 @@ def main():
         lines.append("| %s | %s `%s` (%s), %s |" % (t["name"], t["repo"], t["commit"][:10], t["branch"], t["library"]))
     lines.append("")
 
-    totals = {t["name"]: {"pass": 0, "must": 0, "should": 0, "baseline": 0} for t in targets}
+    totals = {t["name"]: {"pass": 0, "must": 0, "should": 0, "baseline": 0, "not run": 0} for t in targets}
     header = "| Case | Level | " + " | ".join(t["name"] for t in targets) + " |"
     lines.append(header)
     lines.append("| --- | --- | " + " | ".join("---" for _ in targets) + " |")
     for c in cases:
         row = ["`%s`" % c["id"], c["level"]]
         for t in targets:
-            r = results[t["name"]][c["id"]]
+            r = results[t["name"]].get(c["id"])
+            if r is None:
+                # A signer that is not run in CI keeps the results recorded for it, and a
+                # case added since has none.
+                totals[t["name"]]["not run"] += 1
+                row.append("not run")
+                continue
             passed, _ = grade(c, r)
             totals[t["name"]]["pass" if passed else c["level"]] += 1
             row.append(cell(c, r))
@@ -84,9 +90,11 @@ def main():
     for t in targets:
         n = totals[t["name"]]
         line = "- %s: %d of %d pass, %d must-level and %d should-level failures" % (
-            t["name"], n["pass"], len(cases), n["must"], n["should"])
+            t["name"], n["pass"], len(cases) - n["not run"], n["must"], n["should"])
         if n["baseline"]:
             line += ", %d honest PSBT not handled as expected" % n["baseline"]
+        if n["not run"]:
+            line += ", %d newer cases not run" % n["not run"]
         lines.append(line + ".")
     lines.append("")
 

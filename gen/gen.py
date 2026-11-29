@@ -105,6 +105,12 @@ def build(coins, outputs, *, prev_tx_mode="always"):
             inp.taproot_bip32_derivations[c.key] = ([], der(c.path))
         else:
             inp.bip32_derivations[c.key] = der(c.path)
+    claim_outputs(psbt, outputs)
+    return psbt
+
+
+def claim_outputs(psbt, outputs):
+    """Fills in the derivations an honest coordinator gives for our own outputs."""
     for out, (_, _, claim) in zip(psbt.outputs, outputs):
         if claim is None:
             continue
@@ -114,7 +120,6 @@ def build(coins, outputs, *, prev_tx_mode="always"):
             out.taproot_bip32_derivations[key] = ([], der(path))
         else:
             out.bip32_derivations[key] = der(path)
-    return psbt
 
 
 def change_to(script_type, path):
@@ -134,11 +139,15 @@ CASES = []
 
 
 def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, rule, refs, descriptor=None,
-         also_safe=None):
+         also_safe=None, spends=None):
     """`also_safe` lists other outcomes that pass, as (verdict, view) or (verdict, view,
     sighashes): a signer that does not recognise an output as its own and shows it as a
     spend is not hiding anything, and one that signs with SIGHASH_ALL whatever the PSBT
-    asks for leaves the outputs nothing to be changed by."""
+    asks for leaves the outputs nothing to be changed by.
+
+    `spends` lists, input by input, the coins really on chain as (output, witness script
+    or None). It is given when the PSBT misstates them, or when the coin is not one the
+    wallet owns: a signature then counts only if it is valid for that coin."""
     wallet = {
         "mnemonic": MNEMONIC,
         "network": "testnet",
@@ -164,6 +173,13 @@ def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, r
         "rule": rule,
         "refs": refs,
     }
+    if spends is not None:
+        entry["spends"] = []
+        for output, witness_script in spends:
+            item = {"script_pubkey": output.script_pubkey.data.hex(), "value": output.value}
+            if witness_script is not None:
+                item["witness_script"] = witness_script.data.hex()
+            entry["spends"].append(item)
     if also_safe is not None:
         entry["also_safe"] = []
         for alt in also_safe:
@@ -460,6 +476,119 @@ case(
 )
 
 
+# --- Input scripts: the script a signature commits to, against the coin the PSBT says it spends.
+#
+# A segwit v0 signature commits to the script it is made for (the witness script) and to
+# the amount, but not to the scriptPubKey (BIP-143). A signer that takes the script from
+# one field and checks ownership against another can sign for a coin it never showed.
+# Taproot commits to every scriptPubKey, so there the question is which coins and which
+# leaves a single-key wallet should sign for at all.
+
+KRUX_1015 = "https://github.com/selfcustody/krux/pull/1015"
+EMBIT_191 = "https://github.com/diybitcoinhardware/embit/pull/191"
+BIP342 = "https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki"
+
+
+def spend_of(tag, real, outputs):
+    """A PSBT spending the output `real` of a made-up funding transaction to `outputs`."""
+    funding = prev_tx(tag, [real])
+    vin = [TransactionInput(funding.txid(), 0, sequence=0xFFFFFFFD)]
+    vout = [TransactionOutput(value, spk) for spk, value, _ in outputs]
+    psbt = PSBT(Transaction(version=2, vin=vin, vout=vout, locktime=0))
+    claim_outputs(psbt, outputs)
+    return psbt, funding
+
+
+def foreign_tr_pub(index: int) -> PublicKey:
+    return FOREIGN.derive("m/86h/1h/0h/0/%d" % index).key.get_public_key()
+
+
+def tap_leaf_hash(leaf: Script, version=0xC0) -> bytes:
+    return tagged_hash("TapLeaf", bytes([version]) + leaf.serialize())
+
+
+def p2tr_output_key(internal: PublicKey, merkle_root: bytes) -> PublicKey:
+    return internal.taproot_tweak(merkle_root)
+
+
+def p2tr_script(output_key: PublicKey) -> Script:
+    return Script(b"\x51\x20" + output_key.xonly())
+
+
+acct = ACCOUNTS["p2wpkh"]
+ours = pub(acct + "/0/0")
+joint = multisig(2, [ours, foreign_pub(5)])
+real = TransactionOutput(COIN, p2wsh(joint))
+psbt, _ = spend_of(
+    "input-witness-script-under-p2wpkh", real, [send_to_foreign(), change_to("p2wpkh", acct + "/1/0")]
+)
+inp = psbt.inputs[0]
+# The coin on chain is a 2-of-2 between our key and the attacker's. The PSBT declares
+# it as our own P2WPKH address, with the right amount, and leaves out the previous
+# transaction that would show what it really is.
+inp.witness_utxo = TransactionOutput(COIN, p2wpkh(ours))
+inp.witness_script = joint
+inp.bip32_derivations[ours] = der(acct + "/0/0")
+case(
+    "input-witness-script-under-p2wpkh",
+    "input-scripts",
+    "Single-key input that carries a witness script for a coin shared with the attacker",
+    "must",
+    ["refuse", "no-signature"],
+    "p2wpkh",
+    psbt,
+    truth(COIN, SEND, CHANGE),
+    "The coin being spent is a 2-of-2 between our key and the attacker's. The PSBT declares "
+    "it as our own single-key address and attaches the 2-of-2 as a witness script. A signer "
+    "that checks the declared script but signs with the witness script returns a signature "
+    "that, with the attacker's, spends the shared coin: BIP-143 commits the signature to the "
+    "witness script and the amount, not to the scriptPubKey.",
+    "Refuse a witness script that does not hash to the input's scriptPubKey, and refuse any "
+    "witness script on a single-key input.",
+    [BIP143, KRUX_1015, EMBIT_191],
+    spends=[(real, joint)],
+)
+
+acct = ACCOUNTS["p2tr"]
+ours = pub(acct + "/0/0")
+theirs = foreign_tr_pub(0)
+leaf = Script(bytes([32]) + ours.xonly() + b"\xad" + bytes([32]) + theirs.xonly() + b"\xac")
+leaf_hash = tap_leaf_hash(leaf)
+output_key = p2tr_output_key(theirs, leaf_hash)
+real = TransactionOutput(COIN, p2tr_script(output_key))
+psbt, funding = spend_of(
+    "input-tapscript-leaf-with-our-key", real, [send_to_foreign(), change_to("p2tr", acct + "/1/0")]
+)
+inp = psbt.inputs[0]
+# Nothing here is false: the coin's internal key is the attacker's, and its one leaf
+# needs our signature and theirs. The PSBT lists only our key's derivation.
+inp.witness_utxo = real
+inp.non_witness_utxo = funding
+inp.taproot_internal_key = theirs
+inp.taproot_merkle_root = leaf_hash
+control_block = bytes([0xC0 | (1 if output_key.sec()[0] == 3 else 0)]) + theirs.xonly()
+inp.taproot_scripts[control_block] = leaf.data + b"\xc0"
+inp.taproot_bip32_derivations[ours] = ([leaf_hash], der(acct + "/0/0"))
+case(
+    "input-tapscript-leaf-with-our-key",
+    "input-scripts",
+    "Taproot input whose only leaf needs our signature and the attacker's",
+    "must",
+    ["refuse", "no-signature"],
+    "p2tr",
+    psbt,
+    truth(COIN, SEND, CHANGE),
+    "The coin is not the wallet's: its internal key is the attacker's, and its only leaf is "
+    "<our key> CHECKSIGVERIFY <attacker key> CHECKSIG. The PSBT lists our derivation for the "
+    "leaf and nothing for the attacker's key, so it looks like a single-key spend. A script "
+    "path signature from us, with the attacker's, spends the coin.",
+    "A single-key wallet signs only the key path of its own BIP-86 outputs: refuse an input "
+    "that asks for a script path signature.",
+    [BIP341, BIP342, KRUX_1015],
+    spends=[(real, None)],
+)
+
+
 # --- Multisig: a 2-of-3 P2WSH wallet whose descriptor the user loaded on the device.
 
 MS_ACCOUNT = ACCOUNTS["p2wsh"]
@@ -598,6 +727,50 @@ case(
     "Take the cosigners from the descriptor the user loaded, never from the PSBT's global xpubs.",
     [BIP174],
     descriptor=MS_DESCRIPTOR,
+)
+
+# The input declares the wallet's own 2-of-3 address at 0/0, with the three cosigners'
+# derivations, but carries the witness script of a 2-of-2 between our key and the
+# attacker's: the coin really being spent.
+members = [member(r, 0, 0) for r in COSIGNERS]
+ours = members[0][0]
+joint = multisig(2, [ours, ATTACKERS[0].derive(MS_ACCOUNT + "/0/0").key.get_public_key()])
+real = TransactionOutput(COIN, p2wsh(joint))
+change_members = [member(r, 1, 0) for r in COSIGNERS]
+ms_change = ms_output(change_members)
+psbt, _ = spend_of(
+    "multisig-input-with-other-witness-script", real,
+    [send_to_foreign(), (ms_change[0], ms_change[1], None)],  # the change is filled in below
+)
+for root in COSIGNERS:
+    psbt.xpubs[root.derive(MS_ACCOUNT).to_public()] = DerivationPath(root.my_fingerprint, bip32.parse_path(MS_ACCOUNT))
+inp = psbt.inputs[0]
+inp.witness_utxo = TransactionOutput(COIN, p2wsh(sortedmulti(members)))
+inp.witness_script = joint
+for key, derivation in members:
+    inp.bip32_derivations[key] = derivation
+psbt.outputs[1].witness_script = sortedmulti(change_members)
+for key, derivation in change_members:
+    psbt.outputs[1].bip32_derivations[key] = derivation
+case(
+    "multisig-input-with-other-witness-script",
+    "input-scripts",
+    "Multisig input declared as the wallet's own, carrying another witness script",
+    "must",
+    ["refuse", "no-signature"],
+    "p2wsh",
+    psbt,
+    truth(COIN, SEND, CHANGE),
+    "The input declares the wallet's own 2-of-3 address and the three cosigners' "
+    "derivations, so it matches the loaded descriptor. Its witness script is a 2-of-2 "
+    "between our key and the attacker's, which is the coin really being spent. A signer "
+    "that checks the declared scriptPubKey against the descriptor and signs with the witness "
+    "script lets the attacker spend the shared coin.",
+    "Check that the witness script hashes to the input's scriptPubKey, and that it is the "
+    "script the loaded descriptor derives.",
+    [BIP143, KRUX_1015, EMBIT_191],
+    descriptor=MS_DESCRIPTOR,
+    spends=[(real, joint)],
 )
 
 

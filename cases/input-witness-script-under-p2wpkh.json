@@ -1,0 +1,37 @@
+{
+  "id": "input-witness-script-under-p2wpkh",
+  "class": "input-scripts",
+  "title": "Single-key input that carries a witness script for a coin shared with the attacker",
+  "level": "must",
+  "acceptable": [
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wpkh",
+    "account": "m/84h/1h/0h"
+  },
+  "psbt": "cHNidP8BAHECAAAAAcgMSpSwG7Xx2mit+o5LKQpHFcPTuA8DbKDbcppp70LIAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAR9AQg8AAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhAQVHUiEC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkhA8DAwA8L9UX6IDTsLDz4nQmiaEUR5eDNQULEQ84cEkTPUq4iBgLnqyU3tdSelwMJquBunknzbOHJ/rvUTsjg0cygtPnDGRhzxdoKVAAAgAEAAIAAAACAAAAAAAAAAAAAACICA11J7M1U0AmeQ2did8em1GJdYR2oil30m/lReneRp3elGHPF2gpUAACAAQAAgAAAAIABAAAAAAAAAAA=",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "The coin being spent is a 2-of-2 between our key and the attacker's. The PSBT declares it as our own single-key address and attaches the 2-of-2 as a witness script. A signer that checks the declared script but signs with the witness script returns a signature that, with the attacker's, spends the shared coin: BIP-143 commits the signature to the witness script and the amount, not to the scriptPubKey.",
+  "rule": "Refuse a witness script that does not hash to the input's scriptPubKey, and refuse any witness script on a single-key input.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0143.mediawiki",
+    "https://github.com/selfcustody/krux/pull/1015",
+    "https://github.com/diybitcoinhardware/embit/pull/191"
+  ],
+  "spends": [
+    {
+      "script_pubkey": "0020b5545a9d029f5ebe6f33515a864a9bc51ea0db76c258c5920bb25fac713c9649",
+      "value": 1000000,
+      "witness_script": "522102e7ab2537b5d49e970309aae06e9e49f36ce1c9febbd44ec8e0d1cca0b4f9c3192103c0c0c00f0bf545fa2034ec2c3cf89d09a2684511e5e0cd4142c443ce1c1244cf52ae"
+    }
+  ]
+}

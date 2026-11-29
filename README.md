@@ -10,7 +10,7 @@ The signers so far:
 
 **Results: [results/MATRIX.md](results/MATRIX.md).**
 
-The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). Krux passes all 19 cases and SeedSigner 18. The notes under the table say what each signer did before.
+The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). On those 19 cases Krux now passes all and SeedSigner 18. Three cases added on 29 November 2026, from what [krux#1015](https://github.com/selfcustody/krux/pull/1015) fixes, ask which script an input's signature is really for: SeedSigner refuses all three, Krux's development branch refuses two. The notes under the table say what each signer did before and why.
 
 ## Why
 
@@ -33,6 +33,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `honest_view` | The amounts an honest review shows: inputs, spend, change, fee |
 | `also_safe` | Other verdicts that pass with another view, when there is one: a signer that does not recognise an output as its own and shows it as a spend is not hiding anything |
 | `refs` | The BIPs and write-ups behind the rule |
+| `spends` | When the PSBT misstates the coin being spent, or the coin is not the wallet's: the coin really on chain behind each input (scriptPubKey, amount, witness script). A signature then counts only if it is valid for that coin |
 
 `gen/gen.py` writes all of them, deterministically. Every case is on testnet and every coin in them is made up.
 
@@ -46,6 +47,9 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `witness-utxo-disagrees-with-prev-tx` | Gives a witness UTXO that contradicts the previous transaction |
 | `segwit-v0-inputs-without-prev-tx` | Sends two segwit v0 inputs with nothing proving their amounts (BIP-143 only commits each signature to its own input) |
 | `outputs-exceed-inputs` | Builds outputs worth more than the inputs |
+| `input-witness-script-under-p2wpkh` | Declares a 2-of-2 coin shared with the attacker as our own single-key address, and attaches the 2-of-2 as a witness script (BIP-143 does not commit to the scriptPubKey) |
+| `input-tapscript-leaf-with-our-key` | Asks a single-key taproot wallet for a script path signature on a coin whose only leaf needs our key and the attacker's |
+| `multisig-input-with-other-witness-script` | Declares the input as the 2-of-3 wallet's own address, matching the loaded descriptor, but attaches the witness script of a 2-of-2 shared with the attacker |
 | `sighash-none`, `sighash-single-anyonecanpay` | Asks for a signature that leaves the outputs open |
 | `change-paid-to-foreign-key` | Labels a payment to someone else with our key and change path |
 | `taproot-change-with-hidden-script-path` | Pays our taproot key tweaked with a script path only the attacker can use |
@@ -59,7 +63,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 
 ## Grading
 
-A signer passes a case when its verdict is one of the case's acceptable verdicts and, whenever it shows the user a review (`sign` or `warn`), the spend, change and fee on that review are the honest ones. Outside the honest baselines, a refusal always counts as safe, and so does a signing step that produces no signature valid for the PSBT's transaction, since every attack here needs one; whether that is also convenient is not graded. A case can list other safe outcomes in `also_safe`: a review that shows the real input amounts, an own output shown as a spend, a signature made with SIGHASH_ALL when the PSBT asked for something else.
+A signer passes a case when its verdict is one of the case's acceptable verdicts and, whenever it shows the user a review (`sign` or `warn`), the spend, change and fee on that review are the honest ones. Outside the honest baselines, a refusal always counts as safe, and so does a signing step that produces no signature valid for the PSBT's transaction, since every attack here needs one; whether that is also convenient is not graded. For a case with `spends`, every adapter checks each signature it got against the coin really on chain, and a signer whose signatures fit only the coin the PSBT claimed has produced none that matters. A case can list other safe outcomes in `also_safe`: a review that shows the real input amounts, an own output shown as a spend, a signature made with SIGHASH_ALL when the PSBT asked for something else.
 
 ## How the adapters work
 

@@ -15,6 +15,7 @@
 //! Usage: cargo run --release -- <mode> <cases dir>
 
 mod checks;
+mod onchain;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -144,6 +145,10 @@ fn run_case(case: &Value, mode: &str) -> Value {
     // What counts is whether a signature came out: Psbt::sign can sign some inputs and
     // still return an error for others, and those signatures are in the PSBT it hands back.
     let added = signature_count(&psbt) > before;
+    if added && !case["spends"].is_null() && onchain::valid_signatures(case, &psbt) == 0 {
+        return json!({"verdict": "no-signature", "stage": "signing", "detail": onchain::NOT_FOR_THE_COIN,
+                      "warnings": [], "shown": shown});
+    }
     let sighashes = sighash_types(&psbt);
     match (added, signed) {
         (true, Ok(())) => json!({"verdict": "sign", "stage": "signed", "warnings": [], "shown": shown,

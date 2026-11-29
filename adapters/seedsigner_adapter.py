@@ -65,6 +65,9 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
     if PSBTParser.sig_count(PSBTParser.trim(psbt)) == before:
         return {"verdict": "no-signature", "stage": "signing", "detail": "sign_with added no signature",
                 "warnings": warnings, "shown": shown}
+    if "spends" in case and onchain.valid_signatures(case, psbt) == 0:
+        return {"verdict": "no-signature", "stage": "signing", "detail": onchain.NOT_FOR_THE_COIN,
+                "warnings": warnings, "shown": shown}
 
     return {"verdict": "warn" if warnings else "sign", "stage": "signed", "warnings": warnings, "shown": shown}
 
@@ -72,7 +75,10 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
 def main():
     checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
     sys.path.insert(0, str(checkout / "src"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # onchain.py, next to this file
 
+    global onchain
+    import onchain
     from embit.psbt import PSBT
     from seedsigner.models.psbt_parser import PSBTParser
     from seedsigner.models.seed import Seed

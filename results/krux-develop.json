@@ -89,6 +89,22 @@
       "fee": 10000
     }
   },
+  "input-tapscript-leaf-with-our-key": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "input-witness-script-under-p2wpkh": {
+    "verdict": "refuse",
+    "stage": "load",
+    "detail": "ValueError: Invalid PSBT: Witness script doesn't match scriptPubKey"
+  },
   "legacy-input-without-prev-tx": {
     "verdict": "refuse",
     "stage": "load",
@@ -109,6 +125,11 @@
       "change": 0,
       "fee": 10000
     }
+  },
+  "multisig-input-with-other-witness-script": {
+    "verdict": "refuse",
+    "stage": "load",
+    "detail": "ValueError: Invalid PSBT: Witness script doesn't match scriptPubKey"
   },
   "op-return-with-value": {
     "verdict": "refuse",
