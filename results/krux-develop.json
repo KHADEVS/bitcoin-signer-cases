@@ -89,6 +89,18 @@
       "fee": 10000
     }
   },
+  "foreign-input-with-our-derivation-claim": {
+    "verdict": "no-signature",
+    "stage": "signing",
+    "detail": "the signatures are not valid for the coin really being spent (see the case's spends)",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
   "input-from-another-account-origin-in-taproot-map": {
     "verdict": "no-signature",
     "stage": "signing",

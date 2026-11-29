@@ -596,6 +596,42 @@ case(
     spends=[(real, None)],
 )
 
+EMBIT_190 = "https://github.com/diybitcoinhardware/embit/pull/190"
+SEEDSIGNER_1060 = "https://github.com/SeedSigner/seedsigner/pull/1060"
+NULLROUTE_OWNERSHIP = (
+    "https://github.com/Xaxis/nullroute/blob/main/spec/vectors/signer-profile/review-ownership.json"
+)
+
+acct = ACCOUNTS["p2wpkh"]
+ours = pub(acct + "/0/0")
+real = TransactionOutput(COIN, p2wpkh(foreign_pub(7)))
+psbt, funding = spend_of("foreign-input-with-our-derivation-claim", real, [send_to_foreign(COIN - FEE)])
+inp = psbt.inputs[0]
+# Nothing is hidden about the coin: its script pays another key, and the previous
+# transaction is attached. Only the derivation record says it is ours.
+inp.witness_utxo = real
+inp.non_witness_utxo = funding
+inp.bip32_derivations[ours] = der(acct + "/0/0")
+case(
+    "foreign-input-with-our-derivation-claim",
+    "input-scripts",
+    "Input paying someone else, with our key in its derivation record",
+    "should",
+    ["refuse", "warn"],
+    "p2wpkh",
+    psbt,
+    truth(COIN, COIN - FEE, 0),
+    "The coin pays another key, but the input's derivation record names our key at the "
+    "wallet's first receive path. A signature from us commits to the other key's script and "
+    "can never spend the coin, so no funds move; but a signer that decides from the "
+    "derivation records which inputs are its own reviews this one as a spend of its own coin. "
+    "The case is the one of the same name in nullroute's signer-profile vectors.",
+    "Sign an input only with a key its script uses. A signer that finds no input of its own "
+    "can refuse the transaction before the review.",
+    [BIP174, EMBIT_190, SEEDSIGNER_1060, NULLROUTE_OWNERSHIP],
+    spends=[(real, None)],
+)
+
 
 # --- Input paths: a coin of another account of the same seed, which the wallet in use
 # does not show. The seed can sign for it; the question is whether the user is told.

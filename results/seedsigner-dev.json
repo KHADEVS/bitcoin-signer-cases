@@ -79,6 +79,11 @@
     "stage": "review",
     "detail": "PSBTOutputOwnershipContradictionError: Output claims this seed at m/84h/1h/0h/1/0 but its committed script contradicts that"
   },
+  "foreign-input-with-our-derivation-claim": {
+    "verdict": "refuse",
+    "stage": "review",
+    "detail": "PSBTInputOwnershipContradictionError: Input claims this seed at m/84h/1h/0h/0/0 but its committed script does not use that key"
+  },
   "input-from-another-account-origin-in-taproot-map": {
     "verdict": "sign",
     "stage": "signed",

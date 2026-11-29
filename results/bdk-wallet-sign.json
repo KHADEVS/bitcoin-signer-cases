@@ -97,6 +97,18 @@
     "verdict": "sign",
     "warnings": []
   },
+  "foreign-input-with-our-derivation-claim": {
+    "detail": "the signatures are not valid for the coin really being spent (see the case's spends)",
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "stage": "signing",
+    "verdict": "no-signature",
+    "warnings": []
+  },
   "input-from-another-account": {
     "detail": "no signature added",
     "shown": {

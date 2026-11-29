@@ -51,6 +51,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `input-witness-script-under-p2wpkh` | Declares a 2-of-2 coin shared with the attacker as our own single-key address, and attaches the 2-of-2 as a witness script (BIP-143 does not commit to the scriptPubKey) |
 | `input-tapscript-leaf-with-our-key` | Asks a single-key taproot wallet for a script path signature on a coin whose only leaf needs our key and the attacker's |
 | `multisig-input-with-other-witness-script` | Declares the input as the 2-of-3 wallet's own address, matching the loaded descriptor, but attaches the witness script of a 2-of-2 shared with the attacker |
+| `foreign-input-with-our-derivation-claim` | Spends a coin whose script pays another key, with our key named in the input's derivation record. From [nullroute](https://github.com/Xaxis/nullroute)'s signer-profile vectors, under the same name |
 | `input-from-another-account`, `taproot-input-from-another-account` | Spends a coin of account 5 of the seed, with its change, while the wallet in use is account 0. Any verdict passes, with honest amounts: these record whether the signer warns, for the two cases below |
 | `input-from-another-account-origin-in-taproot-map` | The same P2WPKH spend, with the key's origin given only in the taproot derivation map |
 | `taproot-input-from-another-account-origin-in-bip32-map` | The same taproot spend, with the key's origin given only in the non-taproot derivation map |
@@ -109,6 +110,10 @@ Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux i
 - PSBTv2 fields, taproot script-path spends, MuSig2 and silent payments as signers add them.
 - More signers. Other devices with an emulator (Coldcard, BitBox02, Ledger, Trezor One) can run the same cases through HWI, or through [bhwi](https://github.com/wizardsardine/bhwi).
 - The Trezor emulator in CI.
+
+## Related work
+
+[nullroute](https://github.com/Xaxis/nullroute)'s signer-profile conformance vectors, started in September 2026, check SeedSigner, Krux and nullroute itself against a draft specification for air-gapped signers, through adapters that also run each signer's own code. They go further on the QR transport, dice entropy and what the review screen shows. `foreign-input-with-our-derivation-claim` here is one of their cases. The two sets grade differently: these cases count what a hostile coordinator can take, so a signature that cannot spend anything passes, while the profile asks for the behaviour it specifies.
 
 ## Reporting
 

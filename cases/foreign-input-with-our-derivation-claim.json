@@ -1,0 +1,38 @@
+{
+  "id": "foreign-input-with-our-derivation-claim",
+  "class": "input-scripts",
+  "title": "Input paying someone else, with our key in its derivation record",
+  "level": "should",
+  "acceptable": [
+    "refuse",
+    "warn",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wpkh",
+    "account": "m/84h/1h/0h"
+  },
+  "psbt": "cHNidP8BAFICAAAAAUoJbZWTwhpVZ2oOjp84bYDv+IScZyySUlleNOAeW9ggAAAAAAD9////ATAbDwAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psoAAAAAAAEAUgIAAAABr9bq1Zj2OXoEpEh6+TbMPriRTa+f/wC0VtzPRboVLm0AAAAAAP////8BQEIPAAAAAAAWABQVV4hbgq1EckIIH64KoQG/m2XMtAAAAAABAR9AQg8AAAAAABYAFBVXiFuCrURyQggfrgqhAb+bZcy0IgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAA=",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 990000,
+    "change": 0,
+    "fee": 10000
+  },
+  "attack": "The coin pays another key, but the input's derivation record names our key at the wallet's first receive path. A signature from us commits to the other key's script and can never spend the coin, so no funds move; but a signer that decides from the derivation records which inputs are its own reviews this one as a spend of its own coin. The case is the one of the same name in nullroute's signer-profile vectors.",
+  "rule": "Sign an input only with a key its script uses. A signer that finds no input of its own can refuse the transaction before the review.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/diybitcoinhardware/embit/pull/190",
+    "https://github.com/SeedSigner/seedsigner/pull/1060",
+    "https://github.com/Xaxis/nullroute/blob/main/spec/vectors/signer-profile/review-ownership.json"
+  ],
+  "spends": [
+    {
+      "script_pubkey": "00141557885b82ad447242081fae0aa101bf9b65ccb4",
+      "value": 1000000
+    }
+  ]
+}
