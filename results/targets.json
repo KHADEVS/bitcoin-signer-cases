@@ -11,7 +11,8 @@
       "`segwit-v0-inputs-without-prev-tx`: documented in `PSBTParser._verify_input_amounts_and_scripts` as a known limitation.",
       "the three `input-scripts` cases are refused before review by the input script checks merged in October and November 2026 ([SeedSigner#1047](https://github.com/SeedSigner/seedsigner/pull/1047), [SeedSigner#1060](https://github.com/SeedSigner/seedsigner/pull/1060)).",
       "the four `input-paths` cases are signed without a warning. SeedSigner signs for every account of the seed and checks that the change goes back to the account the inputs come from, so it treats the two variants as it treats the controls. In `input-from-another-account-origin-in-taproot-map` it signs a P2WPKH input with a key listed only in the taproot derivation map, as embit 0.8.0 does; embit's `hardened` branch stopped that with [embit#189](https://github.com/diybitcoinhardware/embit/pull/189).",
-      "`foreign-input-with-our-derivation-claim` is refused before the review since [SeedSigner#1060](https://github.com/SeedSigner/seedsigner/pull/1060): \"Input claims this seed at m/84h/1h/0h/0/0 but its committed script does not use that key\"."
+      "`foreign-input-with-our-derivation-claim` is refused before the review since [SeedSigner#1060](https://github.com/SeedSigner/seedsigner/pull/1060): \"Input claims this seed at m/84h/1h/0h/0/0 but its committed script does not use that key\".",
+      "the taproot multisig and miniscript cases: SeedSigner loads basic multisig descriptors only (`seedsigner/views/scan_views.py`), so these wallets cannot be set up on it. On the legacy and nested segwit multisig cases it signs the honest spends, shows the hijacked nested change as a payment, and refuses inputs from two wallets (\"Mixed inputs in the transaction\")."
     ]
   },
   {
@@ -26,8 +27,9 @@
       "`input-witness-script-under-p2wpkh` and `multisig-input-with-other-witness-script` are refused at load since the development branch moved to embit's `hardened` branch, which has [embit#191](https://github.com/diybitcoinhardware/embit/pull/191). Before it, Krux signed the first one with a signature valid for the shared coin.",
       "`input-tapscript-leaf-with-our-key`: signs the script path of a coin whose internal key is not the wallet's. It is the second proof of concept in [krux#1015](https://github.com/selfcustody/krux/pull/1015), open, which refuses it.",
       "`taproot-input-from-another-account-origin-in-bip32-map`: Krux warns (\"Path mismatch\") about a taproot input from another account when the PSBT gives its origin in the taproot map, but for a taproot wallet `path_mismatch()` reads only that map, while embit still signs a taproot input from `bip32_derivations`. The variant is signed without the warning. [krux#1020](https://github.com/selfcustody/krux/pull/1020), open, reads both maps and warns. The P2WPKH variant is not signed since [embit#189](https://github.com/diybitcoinhardware/embit/pull/189).",
-      "the release candidate for v26.11.0 (`2383793`, embit `28cc84f`, the same files as `f1786cd`) gives the same 27 results. v26.09.0, the release before, signs `input-witness-script-under-p2wpkh` with a signature valid for the shared coin, signs `change-at-huge-index` without a warning, signs both `input-paths` variants without one, and refuses `op-return-with-value` through a TypeError ([krux#965](https://github.com/selfcustody/krux/issues/965)).",
-      "`foreign-input-with-our-derivation-claim`: Krux reviews the input as its own and signs it with the key the derivation record names. The signature commits to the other key's script and cannot spend the coin. With [embit#190](https://github.com/diybitcoinhardware/embit/pull/190), open, embit makes no signature and Krux reports \"cannot sign\" after the review; the other 26 cases do not change."
+      "the release candidate, tag `v26.11.0rc` (`0ccfaae`, embit `28cc84f`, the same files as `f1786cd`), gives the same 35 results. v26.09.0, the release before, signs `input-witness-script-under-p2wpkh` with a signature valid for the shared coin, signs `change-at-huge-index` without a warning, signs both `input-paths` variants without one, refuses `op-return-with-value` through a TypeError ([krux#965](https://github.com/selfcustody/krux/issues/965)), and refuses the two taproot multisig cases with \"policy mismatch\": when the PSBT carries global xpubs, it loses the descriptor's internal key, which has no origin (fixed by [krux#963](https://github.com/selfcustody/krux/pull/963)).",
+      "`foreign-input-with-our-derivation-claim`: Krux reviews the input as its own and signs it with the key the derivation record names. The signature commits to the other key's script and cannot spend the coin. With [embit#190](https://github.com/diybitcoinhardware/embit/pull/190), open, embit makes no signature and Krux reports \"cannot sign\" after the review; the other 26 cases do not change.",
+      "the eight cases on other wallet types: Krux signs the honest legacy, nested segwit and taproot multisig and miniscript spends, shows each hijacked change as a payment, and refuses inputs from two wallets (\"mixed inputs in the tx\"). For a taproot miniscript wallet its policy includes the descriptor's internal key, so the PSBT has to list that key's derivation, as an honest coordinator does and `baseline-p2tr-multisig` does: without it, Krux refuses the spend with \"policy mismatch\"."
     ]
   },
   {
@@ -44,7 +46,8 @@
       "the two witness script cases are refused because `SignOptions::default()` asks for the previous transaction (`MissingNonWitnessUtxo`).",
       "`input-tapscript-leaf-with-our-key`: `Wallet::sign` signs every script path leaf that holds a key of the wallet. This is the documented default, `SignOptions::tap_leaves_options` set to `TapLeavesOptions::All`; a wallet can set it to `None`. Whether the input is one of the wallet's own coins is not checked.",
       "the four `input-paths` cases get no signature: `Wallet::sign` signs only with the keys of the wallet's own descriptors, which are account 0.",
-      "`foreign-input-with-our-derivation-claim`: `Wallet::sign` signs with the key the derivation record names without checking that the input's script uses it. The signature cannot spend the coin."
+      "`foreign-input-with-our-derivation-claim`: `Wallet::sign` signs with the key the derivation record names without checking that the input's script uses it. The signature cannot spend the coin.",
+      "the eight cases on other wallet types: change that does not derive from the wallet's descriptor is not `is_mine`, so it is shown as a payment."
     ]
   },
   {
@@ -88,7 +91,7 @@
       "the signing protocol carries no sighash type: Trezor signs SIGHASH_ALL whatever the PSBT asks for (the sighash cases).",
       "`legacy-input-without-prev-tx` and `segwit-v0-inputs-without-prev-tx`: the summary shows the PSBT's amounts, then the device asks for the previous transactions, which HWI does not have, and nothing is signed.",
       "`witness-utxo-disagrees-with-prev-tx`: the device takes the amount from the previous transaction and shows the real fee, 0.0401 TEST, with an \"Unusually high fee\" warning.",
-      "the eight `input-scripts` and `input-paths` cases, added on 29 November 2026, have not been run on the emulator yet."
+      "the sixteen cases added on 29 November 2026 (`input-scripts`, `input-paths` and the other wallet types) have not been run on the emulator yet."
     ]
   }
 ]

@@ -16,6 +16,14 @@ from pathlib import Path
 
 
 def run_case(case, PSBT, PSBTParser, Seed, network):
+    if "descriptor" in case["wallet"]:
+        from embit.descriptor import Descriptor
+
+        # The wallet descriptor is loaded by scanning it; seedsigner/views/scan_views.py
+        # accepts only basic multisig descriptors and shows "not yet implemented" otherwise.
+        if not Descriptor.from_string(case["wallet"]["descriptor"]).is_basic_multisig:
+            return {"verdict": "unsupported", "stage": "wallet",
+                    "detail": "SeedSigner loads only basic multisig descriptors"}
     psbt = PSBT.parse(b64decode(case["psbt"]))
     seed = Seed(case["wallet"]["mnemonic"].split())
 

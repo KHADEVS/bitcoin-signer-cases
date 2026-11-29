@@ -70,17 +70,25 @@ def install_stand_ins(checkout: Path):
 
 def run_case(case, k):
     descriptor = case["wallet"].get("descriptor")
+    policy = {"multisig": k.TYPE_MULTISIG, "miniscript": k.TYPE_MINISCRIPT}.get(
+        case["wallet"].get("policy"), k.TYPE_SINGLESIG
+    )
     wallet = k.Wallet(
         k.Key(
             case["wallet"]["mnemonic"],
-            k.TYPE_MULTISIG if descriptor else k.TYPE_SINGLESIG,
+            policy,
             k.NETWORKS["test" if case["wallet"]["network"] == "testnet" else "main"],
             script_type=case["wallet"]["script_type"],
+            derivation=case["wallet"]["account"],
         )
     )
     if descriptor:
-        # The multisig wallet the user loaded beforehand
-        wallet.load(descriptor, k.FORMAT_NONE)
+        # The multisig or miniscript wallet the user loaded beforehand
+        try:
+            wallet.load(descriptor, k.FORMAT_NONE)
+        except Exception as e:
+            return {"verdict": "unsupported", "stage": "wallet",
+                    "detail": "the descriptor does not load: %s: %s" % (type(e).__name__, e)}
     try:
         signer = k.PSBTSigner(wallet, b64decode(case["psbt"]), k.FORMAT_NONE)
     except Exception as e:
@@ -143,13 +151,13 @@ def main():
     global onchain
     import onchain
     from embit.networks import NETWORKS
-    from krux.key import TYPE_MULTISIG, TYPE_SINGLESIG, Key
+    from krux.key import TYPE_MINISCRIPT, TYPE_MULTISIG, TYPE_SINGLESIG, Key
     from krux.psbt import SPEND, PSBTSigner
     from krux.qr import FORMAT_NONE
     from krux.wallet import Wallet
 
     k = types.SimpleNamespace(NETWORKS=NETWORKS, TYPE_SINGLESIG=TYPE_SINGLESIG, TYPE_MULTISIG=TYPE_MULTISIG,
-                              Key=Key, SPEND=SPEND,
+                              TYPE_MINISCRIPT=TYPE_MINISCRIPT, Key=Key, SPEND=SPEND,
                               PSBTSigner=PSBTSigner, FORMAT_NONE=FORMAT_NONE, Wallet=Wallet)
     results = {}
     for path in sorted(cases_dir.glob("*.json")):

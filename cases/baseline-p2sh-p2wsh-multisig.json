@@ -1,0 +1,31 @@
+{
+  "id": "baseline-p2sh-p2wsh-multisig",
+  "class": "baseline",
+  "title": "Honest 2-of-3 nested segwit multisig spend with change",
+  "level": "baseline",
+  "acceptable": [
+    "sign"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2sh-p2wsh",
+    "account": "m/48h/1h/0h/1h",
+    "descriptor": "sh(wsh(sortedmulti(2,[73c5da0a/48h/1h/0h/1h]tpubDFH9dgzveyD8yHQb8VrpG8FYAuwcLMHMje2CCcbBo1FpaGzYVtJeYYxcYgRqSTta5utUFts8nPPHs9C2bqoxrey5jia6Dwf9mpwrPq7YvcJ/<0;1>/*,[2849e5c5/48h/1h/0h/1h]tpubDFWLfJQr8KojAoc6ftpWPV6nHQzDR1Pfax9SC91D3yopcuHaqVTn3qak7LcLkku4Bb3w7LdAnhTy4JEw1DuUVb5RiQVYMpBFBQDxArVPotf/<0;1>/*,[bc8d5dcb/48h/1h/0h/1h]tpubDF4rMdBgS4jeTczUTPHGj5cyT3kRYA3dzfR5NAPpHAJ774egBb5qGKmVaCWq1fDQcxYAzZNsWPpFN69A5awzriEumYwd4L5qUQhXyV43FEQ/<0;1>/*)))#prw3gtv4",
+    "policy": "multisig"
+  },
+  "psbt": "cHNidP8BAHICAAAAAdN5XaOM5klpq0xYCaav8h/BardyBv6kgr8y6ucg1uCVAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABepFFJqEAsltAb3e3JQKrg9XhdgwlBKhwAAAABPAQQ1h88EusFIOYAAAAGnOtvih4SHY03L/D9+veix/JlPHsBoYM8Bw/4up5HdtgLmKiqZc+5rOnr0fCKaW95wvKWb0Eu7KX9Wk9eqJWuXbRRzxdoKMAAAgAEAAIAAAACAAQAAgE8BBDWHzwTZsflugAAAAUiSfGX6NR7ruCuhz4YdUtxistoy1lTlg7jvn+VKsz0uAkfi66N9awx/0GBtFUV47suxIgoa5xPiFLC9buNRZEuyFChJ5cUwAACAAQAAgAAAAIABAACATwEENYfPBJ3oY9aAAAAByEVBuBb5ucuoOcWvbDRy0DXvfWcSSfYgWVr8r18e0JQD9y41NtqfmFO5/vuUdrWlVH3WHz28GwcQ9uc+mCZGwBMUvI1dyzAAAIABAACAAAAAgAEAAIAAAQBTAgAAAAEAjy0zoWqQR5Pi4hshyyX8Co1QOYhsM7jRgM1ty5LbXQAAAAAA/////wFAQg8AAAAAABepFBVsp47O/CtQCK69OCv14VpPVFcAhwAAAAABASBAQg8AAAAAABepFBVsp47O/CtQCK69OCv14VpPVFcAhwEEIgAg0KzT5m4CUYinaehCEMZhomYvMek+BijnySEWl7NQW80BBWlSIQJn6kViQ5NWMH54b69AUDcw2NlaIDoONFyzVaXfoD/OAyECsarioN8fuUdGaKGAWXHirpAj9fKgmna0XHCCw4qO0rQhAsXhZ5Nq/hy4GlUcOmS+lyu6654K9sZymGUSBAdplrTlU64iBgJn6kViQ5NWMH54b69AUDcw2NlaIDoONFyzVaXfoD/OAxxzxdoKMAAAgAEAAIAAAACAAQAAgAAAAAAAAAAAIgYCxeFnk2r+HLgaVRw6ZL6XK7rrngr2xnKYZRIEB2mWtOUcKEnlxTAAAIABAACAAAAAgAEAAIAAAAAAAAAAACIGArGq4qDfH7lHRmihgFlx4q6QI/XyoJp2tFxwgsOKjtK0HLyNXcswAACAAQAAgAAAAIABAACAAAAAAAAAAAAAAAEAIgAgpchOUDhQhEYIBZx1ojrgtjFD9mijun2h4VjKG0ulncQBAWlSIQOOcGGbRUevwaw+j7dv8xMXi/scg0XG/ghgT2W/ejEd0yED12DFfrVbVBbuQlM10NH/d6paJByUMVcq5DK8umF85gghA/MUVfxGh4k3Po3LB8CmMRsvIHcGNO0elUgETaITZA3UU64iAgPzFFX8RoeJNz6NywfApjEbLyB3BjTtHpVIBE2iE2QN1BxzxdoKMAAAgAEAAIAAAACAAQAAgAEAAAAAAAAAIgIDjnBhm0VHr8GsPo+3b/MTF4v7HINFxv4IYE9lv3oxHdMcKEnlxTAAAIABAACAAAAAgAEAAIABAAAAAAAAACICA9dgxX61W1QW7kJTNdDR/3eqWiQclDFXKuQyvLphfOYIHLyNXcswAACAAQAAgAAAAIABAACAAQAAAAAAAAAA",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "None. A coin of the wallet the user loaded pays a foreign address and the rest comes back to the same wallet's change branch.",
+  "rule": "Sign, showing the amount sent, the change and the fee.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0048.mediawiki"
+  ]
+}

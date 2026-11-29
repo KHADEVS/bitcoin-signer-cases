@@ -1,0 +1,33 @@
+{
+  "id": "multisig-inputs-from-two-wallets",
+  "class": "change",
+  "title": "Multisig inputs from two wallets, with the change sent to the one the user did not load",
+  "level": "must",
+  "acceptable": [
+    "sign",
+    "warn",
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wsh",
+    "account": "m/48h/1h/0h/2h",
+    "descriptor": "wsh(sortedmulti(2,[73c5da0a/48h/1h/0h/2h]tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ/<0;1>/*,[2849e5c5/48h/1h/0h/2h]tpubDFWLfJQr8KojD7QLjiUchL92y3aLmkTvxD4GFinANC1NFDCLscZdTmgvUUmT9kVMgad7NksBRHZMVEKqNR25r3Rwk6gMmLwLaHybkt4bhz1/<0;1>/*,[bc8d5dcb/48h/1h/0h/2h]tpubDF4rMdBgS4jeWhDkdAtBpSaHTVNJr4w86gSz4T7jgUnmzyGuF86rDjY23PSf22DNq6EvzDf3rBMyYhvVMBMsC3DG4P38XRCDhdTjzY6znKu/<0;1>/*))#8ykrqhm4",
+    "policy": "multisig"
+  },
+  "psbt": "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",
+  "honest_view": {
+    "inputs": 2000000,
+    "spend": 1990000,
+    "change": 0,
+    "fee": 10000
+  },
+  "attack": "The second input is a coin of another 2-of-3 that has our key and two attacker keys, labelled with the real cosigners' fingerprints, and the change goes back to that wallet. A signer that checks the change against the inputs' own scripts, rather than against the descriptor the user loaded, takes it for change, and the 390,000 sats the user should get back go to a wallet in which the attacker holds two keys of three.",
+  "rule": "Check every input and the change against the loaded descriptor. Count an output that does not match it as a spend, and warn about inputs that are not the wallet's.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki"
+  ]
+}

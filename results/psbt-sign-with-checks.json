@@ -13,6 +13,34 @@
     "verdict": "sign",
     "warnings": []
   },
+  "baseline-p2sh-multisig": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "baseline-p2sh-p2wsh-multisig": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
   "baseline-p2tr": {
     "shown": {
       "change": 390000,
@@ -23,6 +51,18 @@
     "sighashes": [
       0
     ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "baseline-p2tr-multisig": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [],
     "stage": "signed",
     "verdict": "sign",
     "warnings": []
@@ -42,6 +82,20 @@
     "warnings": []
   },
   "baseline-p2wsh-multisig": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "baseline-wsh-miniscript": {
     "shown": {
       "change": 390000,
       "fee": 10000,
@@ -185,6 +239,20 @@
     "verdict": "no-signature",
     "warnings": []
   },
+  "miniscript-change-with-shorter-timelock": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
   "multisig-change-to-attacker-keys": {
     "shown": {
       "change": 0,
@@ -225,6 +293,20 @@
     "verdict": "no-signature",
     "warnings": []
   },
+  "multisig-inputs-from-two-wallets": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 2000000,
+      "spend": 1990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
   "op-return-with-value": {
     "shown": {
       "change": 390000,
@@ -243,6 +325,32 @@
     "detail": "fee_amount() panicked (bdk_wallet#558)",
     "stage": "review",
     "verdict": "refuse"
+  },
+  "p2sh-p2wsh-multisig-change-to-attacker-keys": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "p2tr-multisig-change-with-attacker-internal-key": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
   },
   "prev-tx-does-not-hash-to-prevout": {
     "detail": "fee_amount() is None: an input amount is missing or does not check out",

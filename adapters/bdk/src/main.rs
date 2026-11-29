@@ -30,14 +30,9 @@ use bdk_wallet::psbt::PsbtUtils;
 use bdk_wallet::{SignOptions, Wallet};
 use serde_json::{json, Value};
 
-fn account_path(script_type: &str) -> &'static str {
-    match script_type {
-        "p2pkh" => "m/44'/1'/0'",
-        "p2wpkh" => "m/84'/1'/0'",
-        "p2tr" => "m/86'/1'/0'",
-        "p2wsh" => "m/48'/1'/0'/2'",
-        other => panic!("unknown script type {other}"),
-    }
+/// Our key's account path, as the case gives it.
+fn account_path(wallet: &Value) -> String {
+    wallet["account"].as_str().unwrap().replace('h', "'")
 }
 
 fn master_key(wallet: &Value) -> Xpriv {
@@ -51,12 +46,12 @@ fn descriptors(wallet: &Value) -> (String, String) {
     let master = master_key(wallet);
     let fingerprint = master.fingerprint(&secp);
     let script_type = wallet["script_type"].as_str().unwrap();
-    let path = DerivationPath::from_str(account_path(script_type)).unwrap();
+    let path = DerivationPath::from_str(&account_path(wallet)).unwrap();
     let account = master.derive_priv(&secp, &path).unwrap();
-    let origin = format!("[{}/{}]", fingerprint, &account_path(script_type)[2..]);
+    let origin = format!("[{}/{}]", fingerprint, &account_path(wallet)[2..]);
 
     if let Some(multisig) = wallet["descriptor"].as_str() {
-        // The loaded multisig descriptor, with our xpub swapped for our xprv.
+        // The loaded multisig or miniscript descriptor, with our xpub swapped for our xprv.
         let ours = Xpub::from_priv(&secp, &account).to_string();
         let body = multisig.split('#').next().unwrap().replace(&ours, &account.to_string());
         assert!(body.contains(&account.to_string()), "our xpub is not in the descriptor");
@@ -89,10 +84,16 @@ fn signature_count(psbt: &Psbt) -> usize {
 
 fn run_case(case: &Value, mode: &str) -> Value {
     let (receive, change) = descriptors(&case["wallet"]);
-    let wallet = Wallet::create(receive, change)
+    let wallet = match Wallet::create(receive, change)
         .network(Network::Testnet)
         .create_wallet_no_persist()
-        .expect("wallet");
+    {
+        Ok(wallet) => wallet,
+        Err(e) => {
+            return json!({"verdict": "unsupported", "stage": "wallet",
+                          "detail": format!("the descriptor does not load: {e}")})
+        }
+    };
 
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(case["psbt"].as_str().unwrap())

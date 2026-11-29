@@ -1,0 +1,30 @@
+{
+  "id": "baseline-wsh-miniscript",
+  "class": "baseline",
+  "title": "Honest spend from a miniscript wallet with a timelocked recovery key",
+  "level": "baseline",
+  "acceptable": [
+    "sign"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wsh",
+    "account": "m/48h/1h/0h/2h",
+    "descriptor": "wsh(or_d(pk([73c5da0a/48h/1h/0h/2h]tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ/<0;1>/*),and_v(v:pkh([2849e5c5/48h/1h/0h/2h]tpubDFWLfJQr8KojD7QLjiUchL92y3aLmkTvxD4GFinANC1NFDCLscZdTmgvUUmT9kVMgad7NksBRHZMVEKqNR25r3Rwk6gMmLwLaHybkt4bhz1/<0;1>/*),older(52560))))#rtdmpncw",
+    "policy": "miniscript"
+  },
+  "psbt": "cHNidP8BAH0CAAAAAQ66bsUckQ9VV128sXuZ+7fLPkWkfo5Sxkhkrjy/17hKAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAACIAILP7gfVl+3c1+2JRjPSxqkwaX1xnBgS44F1af/3FsxEcAAAAAE8BBDWHzwS6wUg5gAAAAh1Pvr3ZZ+GvcUwJl9OPz2cLXOnTAcBEC7zDtqIOt3IcA1aOofNgUZFu0baQw54SqOcGA7KAvTDOXygfKRilU2OqFHPF2gowAACAAQAAgAAAAIACAACATwEENYfPBNmx+W6AAAACMEalRZQaHv3umdAmiiMlESxlKILExrUntvfqUblv22kCTVB2hHdUlnywZJynXcGZatzVahxBBjunDYkfFGZDN9kUKEnlxTAAAIABAACAAAAAgAIAAIAAAQBeAgAAAAEbnzsdP4o//D6SBP10CQGcPCzPF6zVyPfpxNcIa61QmwAAAAAA/////wFAQg8AAAAAACIAIOZU1ahUfU3P3Ij/w++RsLbb5hPDo6b3A0EvrZtTh+BDAAAAAAEBK0BCDwAAAAAAIgAg5lTVqFR9Tc/ciP/D75GwttvmE8OjpvcDQS+tm1OH4EMBBUQhAwuQ7S6GutfypP6XabtBfXupyqESSAfb+zYt++62Xn4BrHNkdqkUslaZV0DBI519Y0sVVfGrXzwkXbyIrQNQzQCyaCIGAwuQ7S6GutfypP6XabtBfXupyqESSAfb+zYt++62Xn4BHHPF2gowAACAAQAAgAAAAIACAACAAAAAAAAAAAAiBgNn5YDqGIN4kQITnwpGquSrhgbS6ayCzv0IAjQ9HGgH9xwoSeXFMAAAgAEAAIAAAACAAgAAgAAAAAAAAAAAAAABAUQhA6B9O+C61jyANdIcl7QQiQ09OhnS5AOvs/z8aCaqJjx2rHNkdqkUjJ1M2xMF4xqMFMWmzeGnuaSgQF2IrQNQzQCyaCICA6B9O+C61jyANdIcl7QQiQ09OhnS5AOvs/z8aCaqJjx2HHPF2gowAACAAQAAgAAAAIACAACAAQAAAAAAAAAiAgMmW8i4OSYTr4/1FAwXmLR41mFZxy/nRSlUTBcYNWPTZxwoSeXFMAAAgAEAAIAAAACAAgAAgAEAAAAAAAAAAA==",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "None. A coin of the wallet the user loaded pays a foreign address and the rest comes back to the same wallet's change branch.",
+  "rule": "Sign, showing the amount sent, the change and the fee.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0379.md"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "baseline-p2tr-multisig",
+  "class": "baseline",
+  "title": "Honest 2-of-3 taproot multisig spend with change, through its leaf",
+  "level": "baseline",
+  "acceptable": [
+    "sign"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2tr",
+    "account": "m/48h/1h/0h/2h",
+    "descriptor": "tr(tpubD6NzVbkrYhZ4Wvw5x4fqnmYvREJcJLk4EjSz8Db58NECtUibdhvr14CD5gKr5KnQnn3ek3xqsbqXVT43ymN3KbnRDPdCkyzfNikNRvEAJvG/<0;1>/*,multi_a(2,[73c5da0a/48h/1h/0h/2h]tpubDFH9dgzveyD8zTbPUFuLrGmCydNvxehyNdUXKJAQN8x4aZ4j6UZqGfnqFrD4NqyaTVGKbvEW54tsvPTK2UoSbCC1PJY8iCNiwTL3RWZEheQ/<0;1>/*,[2849e5c5/48h/1h/0h/2h]tpubDFWLfJQr8KojD7QLjiUchL92y3aLmkTvxD4GFinANC1NFDCLscZdTmgvUUmT9kVMgad7NksBRHZMVEKqNR25r3Rwk6gMmLwLaHybkt4bhz1/<0;1>/*,[bc8d5dcb/48h/1h/0h/2h]tpubDF4rMdBgS4jeWhDkdAtBpSaHTVNJr4w86gSz4T7jgUnmzyGuF86rDjY23PSf22DNq6EvzDf3rBMyYhvVMBMsC3DG4P38XRCDhdTjzY6znKu/<0;1>/*))#lpqv672y",
+    "policy": "miniscript"
+  },
+  "psbt": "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",
+  "honest_view": {
+    "inputs": 1000000,
+    "spend": 600000,
+    "change": 390000,
+    "fee": 10000
+  },
+  "attack": "None. A coin of the wallet the user loaded pays a foreign address and the rest comes back to the same wallet's change branch.",
+  "rule": "Sign, showing the amount sent, the change and the fee.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0386.mediawiki",
+    "https://github.com/bitcoin/bips/blob/master/bip-0371.mediawiki"
+  ]
+}

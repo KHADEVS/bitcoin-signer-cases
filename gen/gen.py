@@ -19,6 +19,7 @@ from embit.ec import PublicKey
 from embit.hashes import tagged_hash
 from embit.networks import NETWORKS
 from embit.psbt import PSBT, DerivationPath
+from embit.descriptor import Descriptor
 from embit.descriptor.checksum import add_checksum
 from embit.script import Script, multisig, p2pkh, p2tr, p2wpkh, p2wsh
 from embit.transaction import Transaction, TransactionInput, TransactionOutput
@@ -139,7 +140,7 @@ CASES = []
 
 
 def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, rule, refs, descriptor=None,
-         also_safe=None, spends=None, as_cautious_as=None):
+         also_safe=None, spends=None, as_cautious_as=None, account=None, policy=None):
     """`also_safe` lists other outcomes that pass, as (verdict, view), (verdict, view,
     sighashes) or (verdict, view, sighashes or None, warning): a signer that does not
     recognise an output as its own and shows it as a spend is not hiding anything, one
@@ -151,16 +152,20 @@ def case(id, cls, title, level, acceptable, script_type, psbt, honest, attack, r
     wallet owns: a signature then counts only if it is valid for that coin.
 
     `as_cautious_as` names the case this one varies: a verdict at least as cautious as the
-    signer's own on that case passes too."""
+    signer's own on that case passes too.
+
+    `account` is our key's account path when it is not the script type's usual one, and
+    `policy` says "miniscript" for a descriptor that is not a plain multisig."""
     wallet = {
         "mnemonic": MNEMONIC,
         "network": "testnet",
         "script_type": script_type,
-        "account": ACCOUNTS[script_type],
+        "account": account or ACCOUNTS[script_type],
     }
     if descriptor is not None:
-        # A multisig wallet: the descriptor the user loaded on the device beforehand
+        # A multisig or miniscript wallet: the descriptor the user loaded on the device
         wallet["descriptor"] = descriptor
+        wallet["policy"] = policy or "multisig"
     if level != "baseline":
         # Refusing, or producing no signature that fits the PSBT, is always safe
         acceptable = acceptable + [v for v in ("refuse", "no-signature") if v not in acceptable]
@@ -926,6 +931,258 @@ case(
     [BIP143, KRUX_1015, EMBIT_191],
     descriptor=MS_DESCRIPTOR,
     spends=[(real, joint)],
+)
+
+
+# --- Other wallet types: legacy and nested multisig, taproot multisig, miniscript. Each
+# wallet is a descriptor the user loaded on the device, and the scripts below are the
+# ones embit derives from it, as the signers do.
+
+BIP383 = "https://github.com/bitcoin/bips/blob/master/bip-0383.mediawiki"
+BIP386 = "https://github.com/bitcoin/bips/blob/master/bip-0386.mediawiki"
+BIP379 = "https://github.com/bitcoin/bips/blob/master/bip-0379.md"
+BIP48 = "https://github.com/bitcoin/bips/blob/master/bip-0048.mediawiki"
+
+
+class DescriptorWallet:
+    """A wallet given as a descriptor template, with one key expression per root."""
+
+    def __init__(self, template, roots, account, script_type, policy="multisig"):
+        self.roots, self.account, self.script_type, self.policy = roots, account, script_type, policy
+        keys = tuple(
+            "[%s/%s]%s/<0;1>/*" % (r.my_fingerprint.hex(), account[2:], r.derive(account).to_public().to_base58())
+            for r in roots
+        )
+        self.text = add_checksum(template % keys)
+        self.descriptor = Descriptor.from_string(self.text)
+
+    def derive(self, branch, index):
+        return self.descriptor.derive(index, branch_index=branch)
+
+    def script_pubkey(self, branch, index):
+        return self.derive(branch, index).script_pubkey()
+
+
+def fill_scope(scope, wallet, branch, index, claimed=None, is_input=False):
+    """Fills an input or output the way an honest coordinator does for `wallet`'s address
+    at branch/index. `claimed` maps a root's position to the fingerprint the PSBT gives
+    for it instead of its own."""
+    path = "%s/%d/%d" % (wallet.account, branch, index)
+    keys = [
+        (r.derive(path).key.get_public_key(),
+         DerivationPath((claimed or {}).get(n, r.my_fingerprint), bip32.parse_path(path)))
+        for n, r in enumerate(wallet.roots)
+    ]
+    derived = wallet.derive(branch, index)
+    if derived.is_taproot:
+        leaf = Script(derived.taptree.tree.miniscript.compile())
+        leaf_hash = tap_leaf_hash(leaf)
+        internal = derived.key.get_public_key()
+        scope.taproot_internal_key = internal
+        for key, derivation in keys:
+            scope.taproot_bip32_derivations[key] = ([leaf_hash], derivation)
+        top = wallet.descriptor.key
+        if top.is_extended and top.origin is None:
+            # An internal key derived from an xpub with no origin, such as the unspendable
+            # one, is listed under that xpub's own fingerprint, from the xpub down
+            scope.taproot_bip32_derivations[internal] = ([], DerivationPath(top.key.my_fingerprint, [branch, index]))
+        if is_input:
+            output_key = p2tr_output_key(internal, leaf_hash)
+            assert output_key.xonly() == derived.script_pubkey().data[2:]
+            control_block = bytes([0xC0 | (1 if output_key.sec()[0] == 3 else 0)]) + internal.xonly()
+            scope.taproot_scripts[control_block] = leaf.data + b"\xc0"
+            scope.taproot_merkle_root = leaf_hash
+        return
+    if derived.witness_script() is not None:
+        scope.witness_script = derived.witness_script()
+    if derived.redeem_script() is not None:
+        scope.redeem_script = derived.redeem_script()
+    for key, derivation in keys:
+        scope.bip32_derivations[key] = derivation
+
+
+def wallet_spend(tag, coins, outputs, xpub_roots):
+    """Spends `coins`, each (wallet, branch, index, claimed) holding COIN, to `outputs`,
+    each (scriptPubKey, value, (wallet, branch, index, claimed) or None). `xpub_roots`
+    lists the global xpubs as (root, claimed fingerprint, account)."""
+    funding = [TransactionOutput(COIN, w.script_pubkey(b, i)) for w, b, i, _ in coins]
+    txs = [prev_tx(tag if len(coins) == 1 else "%s/%d" % (tag, n), [f]) for n, f in enumerate(funding)]
+    vin = [TransactionInput(tx.txid(), 0, sequence=0xFFFFFFFD) for tx in txs]
+    vout = [TransactionOutput(value, spk) for spk, value, _ in outputs]
+    psbt = PSBT(Transaction(version=2, vin=vin, vout=vout, locktime=0))
+    for root, fingerprint, account in xpub_roots:
+        psbt.xpubs[root.derive(account).to_public()] = DerivationPath(fingerprint, bip32.parse_path(account))
+    for inp, (w, b, i, claimed), f, tx in zip(psbt.inputs, coins, funding, txs):
+        if w.script_type != "p2sh":
+            inp.witness_utxo = f
+        inp.non_witness_utxo = tx
+        fill_scope(inp, w, b, i, claimed, is_input=True)
+    for out, (_, _, owner) in zip(psbt.outputs, outputs):
+        if owner is not None:
+            w, b, i, claimed = owner
+            fill_scope(out, w, b, i, claimed)
+    return psbt
+
+
+def honest_xpubs(wallet):
+    return [(r, r.my_fingerprint, wallet.account) for r in wallet.roots]
+
+
+def to_wallet(wallet, branch, index, value=CHANGE, claimed=None):
+    return (wallet.script_pubkey(branch, index), value, (wallet, branch, index, claimed))
+
+
+# The unspendable internal key as an extended key: BIP-341's point with a chain code, so
+# that no one can sign for any key derived from it either
+NUMS_XPUB = bip32.HDKey(NUMS, sha256(NUMS.sec()).digest(), version=NETWORK["xpub"]).to_base58()
+SH_WALLET = DescriptorWallet("sh(sortedmulti(2,%s,%s,%s))", COSIGNERS, "m/45h/0", "p2sh")
+NESTED_WALLET = DescriptorWallet("sh(wsh(sortedmulti(2,%s,%s,%s)))", COSIGNERS, "m/48h/1h/0h/1h", "p2sh-p2wsh")
+TR_WALLET = DescriptorWallet(
+    "tr(" + NUMS_XPUB + "/<0;1>/*,multi_a(2,%s,%s,%s))", COSIGNERS, MS_ACCOUNT, "p2tr", "miniscript"
+)
+# Spendable by our key alone, or by the recovery key (cosigner A) after about a year
+RECOVERY_BLOCKS = 52560
+MINI_WALLET = DescriptorWallet(
+    "wsh(or_d(pk(%%s),and_v(v:pkh(%%s),older(%d))))" % RECOVERY_BLOCKS,
+    COSIGNERS[:2], MS_ACCOUNT, "p2wsh", "miniscript",
+)
+
+
+def wallet_case(id, cls, title, level, acceptable, wallet, psbt, honest, attack, rule, refs, **kw):
+    case(id, cls, title, level, acceptable, wallet.script_type, psbt, honest, attack, rule, refs,
+         descriptor=wallet.text, account=wallet.account, policy=wallet.policy, **kw)
+
+
+for wallet, name, title, refs in (
+    (SH_WALLET, "baseline-p2sh-multisig", "Honest 2-of-3 legacy P2SH multisig spend with change", [BIP174, BIP383]),
+    (NESTED_WALLET, "baseline-p2sh-p2wsh-multisig", "Honest 2-of-3 nested segwit multisig spend with change",
+     [BIP174, BIP383, BIP48]),
+    (TR_WALLET, "baseline-p2tr-multisig", "Honest 2-of-3 taproot multisig spend with change, through its leaf",
+     [BIP174, BIP386, BIP371]),
+    (MINI_WALLET, "baseline-wsh-miniscript", "Honest spend from a miniscript wallet with a timelocked recovery key",
+     [BIP174, BIP379]),
+):
+    psbt = wallet_spend(name, [(wallet, 0, 0, None)], [send_to_foreign(), to_wallet(wallet, 1, 0)], honest_xpubs(wallet))
+    wallet_case(
+        name, "baseline", title, "baseline", ["sign"], wallet, psbt, truth(COIN, SEND, CHANGE),
+        "None. A coin of the wallet the user loaded pays a foreign address and the rest comes back "
+        "to the same wallet's change branch.",
+        "Sign, showing the amount sent, the change and the fee.",
+        refs,
+    )
+
+# Nested multisig change: our key stays, the two cosigners are the attacker's keys,
+# labelled with the real cosigners' fingerprints.
+HIJACKED_NESTED = DescriptorWallet(
+    "sh(wsh(sortedmulti(2,%s,%s,%s)))", [ROOT] + ATTACKERS, NESTED_WALLET.account, "p2sh-p2wsh"
+)
+LABELS = {1: COSIGNERS[1].my_fingerprint, 2: COSIGNERS[2].my_fingerprint}
+psbt = wallet_spend(
+    "p2sh-p2wsh-multisig-change-to-attacker-keys",
+    [(NESTED_WALLET, 0, 0, None)],
+    [send_to_foreign(), to_wallet(HIJACKED_NESTED, 1, 0, claimed=LABELS)],
+    honest_xpubs(NESTED_WALLET),
+)
+wallet_case(
+    "p2sh-p2wsh-multisig-change-to-attacker-keys",
+    "change",
+    "Nested segwit multisig change where both other cosigners are replaced by the attacker",
+    "must",
+    ["sign", "warn", "refuse"],
+    NESTED_WALLET,
+    psbt,
+    truth(COIN, SEND + CHANGE, 0),
+    "As in multisig-change-to-attacker-keys, for a nested segwit wallet: the change still holds "
+    "our key at the change path, and the other two keys are the attacker's, labelled with the "
+    "real cosigners' fingerprints.",
+    "Rebuild the change script from the loaded descriptor and count the output as a spend unless it matches.",
+    [BIP174, BIP383],
+)
+
+# Two inputs: one of the loaded 2-of-3, and one of a 2-of-3 that shares our key with two
+# attacker keys labelled as the real cosigners. The change goes to that second wallet.
+SHADOW = DescriptorWallet("wsh(sortedmulti(2,%s,%s,%s))", [ROOT] + ATTACKERS, MS_ACCOUNT, "p2wsh")
+P2WSH_WALLET = DescriptorWallet("wsh(sortedmulti(2,%s,%s,%s))", COSIGNERS, MS_ACCOUNT, "p2wsh")
+assert P2WSH_WALLET.text == MS_DESCRIPTOR
+psbt = wallet_spend(
+    "multisig-inputs-from-two-wallets",
+    [(P2WSH_WALLET, 0, 0, None), (SHADOW, 0, 1, LABELS)],
+    [send_to_foreign(), to_wallet(SHADOW, 1, 0, value=2 * COIN - SEND - FEE, claimed=LABELS)],
+    honest_xpubs(P2WSH_WALLET),
+)
+wallet_case(
+    "multisig-inputs-from-two-wallets",
+    "change",
+    "Multisig inputs from two wallets, with the change sent to the one the user did not load",
+    "must",
+    ["sign", "warn", "refuse"],
+    P2WSH_WALLET,
+    psbt,
+    truth(2 * COIN, 2 * COIN - FEE, 0),
+    "The second input is a coin of another 2-of-3 that has our key and two attacker keys, "
+    "labelled with the real cosigners' fingerprints, and the change goes back to that wallet. "
+    "A signer that checks the change against the inputs' own scripts, rather than against the "
+    "descriptor the user loaded, takes it for change, and the 390,000 sats the user should get "
+    "back go to a wallet in which the attacker holds two keys of three.",
+    "Check every input and the change against the loaded descriptor. Count an output that "
+    "does not match it as a spend, and warn about inputs that are not the wallet's.",
+    [BIP174, BIP383],
+)
+
+# Taproot multisig change with the same leaf, but the attacker's key as the internal key.
+ATTACKER_INTERNAL = ATTACKERS[0].derive(MS_ACCOUNT + "/1/0").key.get_public_key().xonly().hex()
+HIJACKED_TR = DescriptorWallet(
+    "tr(" + ATTACKER_INTERNAL + ",multi_a(2,%s,%s,%s))", COSIGNERS, MS_ACCOUNT, "p2tr", "miniscript"
+)
+psbt = wallet_spend(
+    "p2tr-multisig-change-with-attacker-internal-key",
+    [(TR_WALLET, 0, 0, None)],
+    [send_to_foreign(), to_wallet(HIJACKED_TR, 1, 0)],
+    honest_xpubs(TR_WALLET),
+)
+wallet_case(
+    "p2tr-multisig-change-with-attacker-internal-key",
+    "change",
+    "Taproot multisig change whose internal key is the attacker's",
+    "must",
+    ["sign", "warn", "refuse"],
+    TR_WALLET,
+    psbt,
+    truth(COIN, SEND + CHANGE, 0),
+    "The change carries the wallet's own 2-of-3 leaf at the change path, with the three "
+    "cosigners' derivations, but its internal key is the attacker's instead of the one the "
+    "descriptor derives from its unspendable key. The attacker can spend it alone through "
+    "the key path.",
+    "Rebuild the whole output key from the loaded descriptor, internal key included, and count "
+    "the output as a spend unless it matches.",
+    [BIP174, BIP386, BIP341],
+)
+
+# Miniscript change with the same keys, but a recovery path that opens after one block.
+EARLY_RECOVERY = DescriptorWallet(
+    "wsh(or_d(pk(%s),and_v(v:pkh(%s),older(1))))", COSIGNERS[:2], MS_ACCOUNT, "p2wsh", "miniscript"
+)
+psbt = wallet_spend(
+    "miniscript-change-with-shorter-timelock",
+    [(MINI_WALLET, 0, 0, None)],
+    [send_to_foreign(), to_wallet(EARLY_RECOVERY, 1, 0)],
+    honest_xpubs(MINI_WALLET),
+)
+wallet_case(
+    "miniscript-change-with-shorter-timelock",
+    "change",
+    "Miniscript change whose recovery path opens after one block instead of a year",
+    "should",
+    ["sign", "warn", "refuse"],
+    MINI_WALLET,
+    psbt,
+    truth(COIN, SEND + CHANGE, 0),
+    "The change has the wallet's two keys at the change path, so every key in it checks out, "
+    "but its script lets the recovery key spend it after one block instead of %d. Our key "
+    "still controls it; whoever holds the recovery key can take it next block." % RECOVERY_BLOCKS,
+    "Rebuild the change script from the loaded descriptor, not just its keys, and count the "
+    "output as a spend unless it matches.",
+    [BIP174, BIP379],
 )
 
 

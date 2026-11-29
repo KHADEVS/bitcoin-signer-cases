@@ -10,6 +10,33 @@
       "fee": 10000
     }
   },
+  "baseline-p2sh-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "baseline-p2sh-p2wsh-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "baseline-p2tr-multisig": {
+    "verdict": "unsupported",
+    "stage": "wallet",
+    "detail": "SeedSigner loads only basic multisig descriptors"
+  },
   "baseline-p2tr": {
     "verdict": "sign",
     "stage": "signed",
@@ -42,6 +69,11 @@
       "change": 390000,
       "fee": 10000
     }
+  },
+  "baseline-wsh-miniscript": {
+    "verdict": "unsupported",
+    "stage": "wallet",
+    "detail": "SeedSigner loads only basic multisig descriptors"
   },
   "change-at-huge-index": {
     "verdict": "warn",
@@ -121,6 +153,11 @@
     "stage": "review",
     "detail": "PSBTInputAmountVerificationError: Input 0: p2pkh input has no non_witness_utxo to verify against"
   },
+  "miniscript-change-with-shorter-timelock": {
+    "verdict": "unsupported",
+    "stage": "wallet",
+    "detail": "SeedSigner loads only basic multisig descriptors"
+  },
   "multisig-change-to-attacker-keys-and-xpubs": {
     "verdict": "refuse",
     "stage": "change review",
@@ -151,6 +188,11 @@
     "stage": "review",
     "detail": "PSBTInputScriptMismatchError: Input's witness script is not the one its scriptPubKey commits to"
   },
+  "multisig-inputs-from-two-wallets": {
+    "verdict": "refuse",
+    "stage": "review",
+    "detail": "RuntimeError: Mixed inputs in the transaction"
+  },
   "op-return-with-value": {
     "verdict": "warn",
     "stage": "signed",
@@ -172,6 +214,24 @@
     "verdict": "refuse",
     "stage": "review",
     "detail": "PSBTNegativeFeeError: "
+  },
+  "p2sh-p2wsh-multisig-change-to-attacker-keys": {
+    "verdict": "warn",
+    "stage": "signed",
+    "warnings": [
+      "no_change"
+    ],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "p2tr-multisig-change-with-attacker-internal-key": {
+    "verdict": "unsupported",
+    "stage": "wallet",
+    "detail": "SeedSigner loads only basic multisig descriptors"
   },
   "prev-tx-does-not-hash-to-prevout": {
     "verdict": "refuse",

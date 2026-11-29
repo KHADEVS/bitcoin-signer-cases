@@ -10,6 +10,39 @@
       "fee": 10000
     }
   },
+  "baseline-p2sh-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "baseline-p2sh-p2wsh-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "baseline-p2tr-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
   "baseline-p2tr": {
     "verdict": "sign",
     "stage": "signed",
@@ -33,6 +66,17 @@
     }
   },
   "baseline-p2wsh-multisig": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "baseline-wsh-miniscript": {
     "verdict": "sign",
     "stage": "signed",
     "warnings": [],
@@ -147,6 +191,17 @@
     "stage": "load",
     "detail": "ValueError: Invalid PSBT: missing non_witness_utxo on a legacy input"
   },
+  "miniscript-change-with-shorter-timelock": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
   "multisig-change-to-attacker-keys-and-xpubs": {
     "verdict": "refuse",
     "stage": "load",
@@ -168,6 +223,11 @@
     "stage": "load",
     "detail": "ValueError: Invalid PSBT: Witness script doesn't match scriptPubKey"
   },
+  "multisig-inputs-from-two-wallets": {
+    "verdict": "refuse",
+    "stage": "load",
+    "detail": "ValueError: Invalid PSBT: mixed inputs in the tx"
+  },
   "op-return-with-value": {
     "verdict": "refuse",
     "stage": "load",
@@ -177,6 +237,28 @@
     "verdict": "refuse",
     "stage": "load",
     "detail": "ValueError: Invalid PSBT: outputs exceed inputs"
+  },
+  "p2sh-p2wsh-multisig-change-to-attacker-keys": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "p2tr-multisig-change-with-attacker-internal-key": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
   },
   "prev-tx-does-not-hash-to-prevout": {
     "verdict": "refuse",

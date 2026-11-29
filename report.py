@@ -84,7 +84,8 @@ def main():
         lines.append("| %s | %s `%s` (%s), %s |" % (t["name"], t["repo"], t["commit"][:10], t["branch"], t["library"]))
     lines.append("")
 
-    totals = {t["name"]: {"pass": 0, "must": 0, "should": 0, "baseline": 0, "not run": 0} for t in targets}
+    totals = {t["name"]: {"pass": 0, "must": 0, "should": 0, "baseline": 0, "not run": 0, "unsupported": 0}
+              for t in targets}
     header = "| Case | Level | " + " | ".join(t["name"] for t in targets) + " |"
     lines.append(header)
     lines.append("| --- | --- | " + " | ".join("---" for _ in targets) + " |")
@@ -98,6 +99,11 @@ def main():
                 totals[t["name"]]["not run"] += 1
                 row.append("not run")
                 continue
+            if r["verdict"] == "unsupported":
+                # The user cannot set up this kind of wallet on the signer at all
+                totals[t["name"]]["unsupported"] += 1
+                row.append("wallet not supported")
+                continue
             ref = results[t["name"]].get(c["as_cautious_as"]) if "as_cautious_as" in c else None
             passed, _ = grade(c, r, ref)
             totals[t["name"]]["pass" if passed else c["level"]] += 1
@@ -107,9 +113,11 @@ def main():
     for t in targets:
         n = totals[t["name"]]
         line = "- %s: %d of %d pass, %d must-level and %d should-level failures" % (
-            t["name"], n["pass"], len(cases) - n["not run"], n["must"], n["should"])
+            t["name"], n["pass"], len(cases) - n["not run"] - n["unsupported"], n["must"], n["should"])
         if n["baseline"]:
             line += ", %d honest PSBT not handled as expected" % n["baseline"]
+        if n["unsupported"]:
+            line += ", %d cases on wallet types it does not support" % n["unsupported"]
         if n["not run"]:
             line += ", %d newer cases not run" % n["not run"]
         lines.append(line + ".")
