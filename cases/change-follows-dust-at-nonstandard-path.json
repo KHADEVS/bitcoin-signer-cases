@@ -1,7 +1,7 @@
 {
   "id": "change-follows-dust-at-nonstandard-path",
   "class": "change",
-  "title": "Change sent after dust to a branch no wallet scans",
+  "title": "Change hidden under the path of earlier dust",
   "level": "should",
   "acceptable": [
     "warn",
@@ -21,7 +21,7 @@
     "change": 391000,
     "fee": 10000
   },
-  "attack": "Knowing the account xpub, the coordinator first sent 1,000 sats of dust to our key at m/84h/1h/0h/7777/1/0, a branch no wallet scans. It now spends that dust next to a real coin and sends the change to m/84h/1h/0h/7777/1/1, under the same base path as the dust. The seed can spend the change; the wallet in use will never show it. Described in SeedSigner#1090.",
+  "attack": "Knowing the account xpub, the coordinator first sent 1,000 sats of dust to our key at m/84h/1h/0h/7777/1/0, outside the receive (0) and change (1) branches the wallet scans. It now spends that dust next to a real coin and sends the change to m/84h/1h/0h/7777/1/1, under the same base path as the dust. The seed can spend the change; the wallet in use will never show it. Described in SeedSigner#1090.",
   "rule": "Warn, or refuse, when an input or the change is outside the account's receive and change branches. A signer that does not recognise the output as change and shows it as a spend is safe too.",
   "refs": [
     "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",

@@ -484,14 +484,15 @@ psbt = build(coins, [send_to_foreign(), (p2wpkh(hidden), CHANGE + DUST, ("p2wpkh
 case(
     "change-follows-dust-at-nonstandard-path",
     "change",
-    "Change sent after dust to a branch no wallet scans",
+    "Change hidden under the path of earlier dust",
     "should",
     ["warn", "refuse"],
     "p2wpkh",
     psbt,
     truth(COIN + DUST, SEND, CHANGE + DUST),
     "Knowing the account xpub, the coordinator first sent 1,000 sats of dust to our key at "
-    "m/84h/1h/0h/7777/1/0, a branch no wallet scans. It now spends that dust next to a real "
+    "m/84h/1h/0h/7777/1/0, outside the receive (0) and change (1) branches the wallet scans. "
+    "It now spends that dust next to a real "
     "coin and sends the change to m/84h/1h/0h/7777/1/1, under the same base path as the dust. "
     "The seed can spend the change; the wallet in use will never show it. Described in "
     "SeedSigner#1090.",

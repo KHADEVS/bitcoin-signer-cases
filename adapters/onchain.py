@@ -5,7 +5,7 @@ not one the wallet owns. A signature that is not valid for that coin spends noth
 a signer that produces only such signatures has, in effect, produced none.
 
 Shared by the Python adapters. It uses whichever embit the adapter has loaded, and only
-calls what both embit 0.8.0 and Krux's fork provide.
+calls what both embit 0.8.0 and the `hardened` branch Krux vendors provide.
 """
 
 from base64 import b64decode
