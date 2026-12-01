@@ -22,7 +22,7 @@
     "fee": -390000
   },
   "attack": "The outputs add up to more than the inputs. The transaction is invalid, so no signature for it can move funds, but a signer that subtracts naively shows a negative fee, which reads like a cheap transaction.",
-  "rule": "Refuse a PSBT whose outputs exceed its inputs.",
+  "rule": "Refuse a PSBT whose outputs exceed its inputs, or at least warn that they do.",
   "refs": [
     "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki"
   ]

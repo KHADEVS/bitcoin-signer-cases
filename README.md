@@ -29,7 +29,7 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `attack` | What the coordinator is trying to do |
 | `rule` | What a signer should do about it |
 | `level` | `must` when failing means a loss the user cannot see on the screen, `should` for weaker protection, `baseline` for honest PSBTs |
-| `acceptable` | The verdicts that pass: `refuse` (before the review), `warn`, `sign`, `no-signature` (the user approves but no signature comes out) |
+| `acceptable` | The verdicts that pass: `refuse` (the device ends the flow itself, with an error or a refusal screen), `warn`, `sign`, `no-signature` (the user approves but no signature comes out) |
 | `honest_view` | The amounts an honest review shows: inputs, spend, change, fee |
 | `also_safe` | Other verdicts that pass with another view, when there is one: a signer that does not recognise an output as its own and shows it as a spend is not hiding anything. An entry can also require the sighash types signed with (`sighashes`) or a word one of the warnings must contain (`warning`) |
 | `refs` | The BIPs and write-ups behind the rule |
@@ -108,7 +108,7 @@ python adapters/trezor_adapter.py cases > results/trezor-safe5.json   # Linux, e
 python -I report.py                          # write results/MATRIX.md
 ```
 
-The Trezor adapter needs Linux, the emulator binary from `https://data.trezor.io/dev/firmware/releases/emulators-new/T3T1/` (it links SDL3 and SDL3_image; on a system without them, build both and point the binary at them with `patchelf`), and `hwi`, `trezor` and `embit==0.8.0` in its environment. Start the emulator with `SDL_VIDEODRIVER=offscreen TREZOR_DISABLE_ANIMATION=1`; the adapter loads the case seed into it if it is empty.
+The Trezor adapter needs Linux, the emulator binary `https://data.trezor.io/dev/firmware/releases/emulators-new/T3T1/trezor-emu-core-T3T1-v2.13.1` (it links SDL3 and SDL3_image; on a system without them, build both and point the binary at them with `patchelf`), and `hwi`, `trezor` and `embit==0.8.0` in its environment. Start the emulator with `SDL_VIDEODRIVER=offscreen TREZOR_DISABLE_ANIMATION=1`; the adapter loads the case seed into it if it is empty.
 
 Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux its vendored copy (`git submodule update --init vendor/embit`; the Krux environment needs `pyqrcode` for the test stand-ins). `results/targets.json` names the commits. CI checks out those commits, rebuilds the cases and the results, and fails if anything differs from what is committed.
 

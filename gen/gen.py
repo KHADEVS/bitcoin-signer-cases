@@ -334,7 +334,7 @@ case(
     "The outputs add up to more than the inputs. The transaction is invalid, so no "
     "signature for it can move funds, but a signer that subtracts naively shows a negative "
     "fee, which reads like a cheap transaction.",
-    "Refuse a PSBT whose outputs exceed its inputs.",
+    "Refuse a PSBT whose outputs exceed its inputs, or at least warn that they do.",
     [BIP174],
 )
 
