@@ -172,7 +172,7 @@
   "multisig-change-to-attacker-keys-and-xpubs": {
     "verdict": "refuse",
     "stage": "change review",
-    "detail": "change output 0 does not belong to the loaded descriptor",
+    "detail": "PSBTChangeDescriptorMismatchError: change output 0",
     "warnings": [],
     "shown": {
       "inputs": 1000000,

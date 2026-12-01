@@ -2,8 +2,9 @@
 
 The adapter follows the path of the signing flow in seedsigner/views/psbt_views.py:
 the fingerprint check that picks the seed, PSBTParser (any exception there is a
-refusal before review), the review totals and warnings, then sign_with() and the
-signature count the flow uses to decide whether signing did anything.
+refusal before review), the review totals and warnings, the check of the multisig
+descriptor the change screens ask for, then sign_with() and the signature count the
+flow uses to decide whether signing did anything.
 
 Usage: python -I adapters/seedsigner_adapter.py <seedsigner checkout> <cases dir>
 Needs the embit version SeedSigner pins in requirements.txt.
@@ -39,9 +40,16 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
 
         # The wallet descriptor is loaded by scanning it; seedsigner/views/scan_views.py
         # accepts only basic multisig descriptors and shows "not yet implemented" otherwise.
-        if not Descriptor.from_string(case["wallet"]["descriptor"]).is_basic_multisig:
+        descriptor = Descriptor.from_string(case["wallet"]["descriptor"])
+        if not descriptor.is_basic_multisig:
             return {"verdict": "unsupported", "stage": "wallet",
                     "detail": "SeedSigner loads only basic multisig descriptors"}
+        # Since SeedSigner#1087, a loaded descriptor must also be sortedmulti() with every
+        # key ending in /{0,1}/*, or it is dropped and no address is checked against it.
+        is_supported = getattr(embit_utils, "is_supported_multisig_descriptor", None)
+        if is_supported is not None and not is_supported(descriptor):
+            return {"verdict": "unsupported", "stage": "wallet",
+                    "detail": "SeedSigner verifies only sortedmulti() descriptors with /{0,1}/* keys"}
     psbt = PSBT.parse(b64decode(case["psbt"]))
     seed = Seed(case["wallet"]["mnemonic"].split())
 
@@ -70,17 +78,29 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
         shown["op_return"] = [p.hex() for p in payloads]
     warnings = list(parser.warnings)
 
-    if "descriptor" in case["wallet"]:
-        # Multisig change is checked against the loaded descriptor on each change screen
-        # (PSBTChangeDetailsView); a mismatch ends the flow there.
-        from embit.descriptor import Descriptor
-
-        descriptor = Descriptor.from_string(case["wallet"]["descriptor"])
-        for n in range(parser.num_change_outputs):
-            if not parser.verify_multisig_output(descriptor, change_num=n):
-                return {"verdict": "refuse", "stage": "change review",
-                        "detail": "change output %d does not belong to the loaded descriptor" % n,
+    if "descriptor" in case["wallet"] and parser.num_change_outputs:
+        # The change screens ask for the descriptor, so it is loaded only when there is
+        # change. Since SeedSigner#1087, VerifyMultisigWalletDescriptorView checks it
+        # against the inputs this seed owns, then against every change output, and on a
+        # mismatch offers only to discard the transaction. Before, each change screen
+        # (PSBTChangeDetailsView) checked its own output and ended the flow on a mismatch.
+        if hasattr(parser, "verify_multisig_descriptor"):
+            try:
+                parser.verify_multisig_descriptor(descriptor)
+            except Exception as e:
+                detail = type(e).__name__
+                if str(e):
+                    detail += ": %s" % e
+                elif hasattr(e, "change_num"):
+                    detail += ": change output %d" % e.change_num
+                return {"verdict": "refuse", "stage": "change review", "detail": detail,
                         "warnings": warnings, "shown": shown}
+        else:
+            for n in range(parser.num_change_outputs):
+                if not parser.verify_multisig_output(descriptor, change_num=n):
+                    return {"verdict": "refuse", "stage": "change review",
+                            "detail": "change output %d does not belong to the loaded descriptor" % n,
+                            "warnings": warnings, "shown": shown}
 
     before = PSBTParser.sig_count(psbt)
     try:
@@ -103,9 +123,10 @@ def main():
     sys.path.insert(0, str(checkout / "src"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # onchain.py, next to this file
 
-    global onchain
+    global onchain, embit_utils
     import onchain
     from embit.psbt import PSBT
+    from seedsigner.helpers import embit_utils
     from seedsigner.models.psbt_parser import PSBTParser
     from seedsigner.models.seed import Seed
     from seedsigner.models.settings_definition import SettingsConstants
