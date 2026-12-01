@@ -10,7 +10,8 @@
 //! - `psbt-sign-checked`: the same, after the checks bdk_wallet#647 adds as an example
 //!   to replace the `SignOptions` defaults (`checks.rs`).
 //!
-//! An error while signing, or a call that adds no signature, is "no-signature".
+//! A call that adds no signature is "no-signature", with or without an error. A signature
+//! in the PSBT counts even when the call also returns an error.
 //!
 //! Usage: cargo run --release -- <mode> <cases dir>
 

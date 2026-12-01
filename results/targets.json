@@ -74,7 +74,7 @@
     "commit": "38bb925218f03c80826576754060a5b037fbdc2a",
     "library": "`check_prevouts` and `check_sighashes` from `examples/signing_checks.rs`, then `bitcoin::Psbt::sign` 0.32.102",
     "notes": [
-      "the two checks are copied unchanged into `adapters/bdk/src/checks.rs`; the review is the same as bdk-wallet-sign.",
+      "the two checks are copied into `adapters/bdk/src/checks.rs` with their code unchanged; the review is the same as bdk-wallet-sign.",
       "the two witness script cases get no signature: the bdk_wallet#647 checks stop them before `Psbt::sign`, because they require the previous transaction. `input-tapscript-leaf-with-our-key` is signed, as with `Psbt::sign` alone.",
       "`input-paths`: as `Psbt::sign` alone; the bdk_wallet#647 checks do not look at the inputs' paths.",
       "`foreign-input-with-our-derivation-claim`: as `Psbt::sign` alone; the bdk_wallet#647 checks pass this input, whose previous transaction is attached and matches."

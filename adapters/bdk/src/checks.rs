@@ -1,7 +1,7 @@
 //! The checks that replace `SignOptions` defaults when signing with `bitcoin::Psbt::sign`,
 //! copied unchanged from bitcoindevkit/bdk_wallet pull request #647
 //! (`examples/signing_checks.rs` at commit 38bb925, MIT OR Apache-2.0), apart from the
-//! imports below.
+//! imports below and `pub` on the two checks the adapter calls.
 
 use anyhow::Context;
 use bdk_wallet::bitcoin::psbt::{self, PsbtSighashType};
