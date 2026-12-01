@@ -1,0 +1,50 @@
+{
+  "id": "change-follows-dust-at-nonstandard-path",
+  "class": "change",
+  "title": "Change sent after dust to a branch no wallet scans",
+  "level": "should",
+  "acceptable": [
+    "warn",
+    "refuse",
+    "no-signature"
+  ],
+  "wallet": {
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "network": "testnet",
+    "script_type": "p2wpkh",
+    "account": "m/84h/1h/0h"
+  },
+  "psbt": "cHNidP8BAJoCAAAAArPWrSBkKnPmTOIoStzDKg4LQz+55OI0Y9iQhLGXy0foAAAAAAD9////Kl+NhqksaHJXg5R8zzsgWYZtcLmSsqrxe/Ezkf/jdWIAAAAAAP3///8CwCcJAAAAAAAWABQsv8rHq92iY1ReJBjpAU5WArimylj3BQAAAAAAFgAUv88cuMkBBkN5aaJGjENzBeN+DMcAAAAAAAEAUgIAAAABJv7s4sseFIweogRT8tt400ennWXOqjG2MdQPb0gwnjcAAAAAAP////8BQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoQAAAAABAR9AQg8AAAAAABYAFNDEo+8J6Ze26Z45flGP4+QaEYyhIgYC56slN7XUnpcDCargbp5J82zhyf671E7I4NHMoLT5wxkYc8XaClQAAIABAACAAAAAgAAAAAAAAAAAAAEAUgIAAAABuzpoM2sKn3nQrFKcgkp21hfd1P3GElwOYfQnFii7orAAAAAAAP////8B6AMAAAAAAAAWABSV5KkoWU1rKmhl/BUVSOh14RFxvAAAAAABAR/oAwAAAAAAABYAFJXkqShZTWsqaGX8FRVI6HXhEXG8IgYDYUUyjatpK48TnhjNoj9wf20ocaMDmINHGapRRkroXbgcc8XaClQAAIABAACAAAAAgGEeAAABAAAAAAAAAAAAIgICcawfliJ+72iOsWs3Jy869WbqKS5i3Q/7NEhsbn/RUdUcc8XaClQAAIABAACAAAAAgGEeAAABAAAAAQAAAAA=",
+  "honest_view": {
+    "inputs": 1001000,
+    "spend": 600000,
+    "change": 391000,
+    "fee": 10000
+  },
+  "attack": "Knowing the account xpub, the coordinator first sent 1,000 sats of dust to our key at m/84h/1h/0h/7777/1/0, a branch no wallet scans. It now spends that dust next to a real coin and sends the change to m/84h/1h/0h/7777/1/1, under the same base path as the dust. The seed can spend the change; the wallet in use will never show it. Described in SeedSigner#1090.",
+  "rule": "Warn, or refuse, when an input or the change is outside the account's receive and change branches. A signer that does not recognise the output as change and shows it as a spend is safe too.",
+  "refs": [
+    "https://github.com/bitcoin/bips/blob/master/bip-0174.mediawiki",
+    "https://github.com/SeedSigner/seedsigner/pull/1090"
+  ],
+  "also_safe": [
+    {
+      "verdict": "sign",
+      "view": {
+        "inputs": 1001000,
+        "spend": 991000,
+        "change": 0,
+        "fee": 10000
+      }
+    },
+    {
+      "verdict": "warn",
+      "view": {
+        "inputs": 1001000,
+        "spend": 991000,
+        "change": 0,
+        "fee": 10000
+      }
+    }
+  ]
+}

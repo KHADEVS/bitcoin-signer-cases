@@ -113,6 +113,18 @@
     "verdict": "sign",
     "warnings": []
   },
+  "change-follows-dust-at-nonstandard-path": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1001000,
+      "spend": 991000
+    },
+    "sighashes": [],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
   "change-in-another-account": {
     "shown": {
       "change": 0,

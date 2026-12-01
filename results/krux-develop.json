@@ -100,6 +100,17 @@
       "fee": 10000
     }
   },
+  "change-follows-dust-at-nonstandard-path": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1001000,
+      "spend": 991000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
   "change-in-another-account": {
     "verdict": "sign",
     "stage": "signed",

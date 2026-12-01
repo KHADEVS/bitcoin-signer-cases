@@ -472,6 +472,36 @@ case(
     [BIP174],
 )
 
+SEEDSIGNER_1090 = "https://github.com/SeedSigner/seedsigner/pull/1090"
+DUST = 1_000
+dust_path, hidden_path = acct + "/7777/1/0", acct + "/7777/1/1"
+coins = [
+    Coin("change-follows-dust-at-nonstandard-path", "p2wpkh", acct + "/0/0"),
+    Coin("change-follows-dust-at-nonstandard-path/dust", "p2wpkh", dust_path, DUST),
+]
+hidden = pub(hidden_path)
+psbt = build(coins, [send_to_foreign(), (p2wpkh(hidden), CHANGE + DUST, ("p2wpkh", hidden, hidden_path))])
+case(
+    "change-follows-dust-at-nonstandard-path",
+    "change",
+    "Change sent after dust to a branch no wallet scans",
+    "should",
+    ["warn", "refuse"],
+    "p2wpkh",
+    psbt,
+    truth(COIN + DUST, SEND, CHANGE + DUST),
+    "Knowing the account xpub, the coordinator first sent 1,000 sats of dust to our key at "
+    "m/84h/1h/0h/7777/1/0, a branch no wallet scans. It now spends that dust next to a real "
+    "coin and sends the change to m/84h/1h/0h/7777/1/1, under the same base path as the dust. "
+    "The seed can spend the change; the wallet in use will never show it. Described in "
+    "SeedSigner#1090.",
+    "Warn, or refuse, when an input or the change is outside the account's receive and change "
+    "branches. A signer that does not recognise the output as change and shows it as a spend "
+    "is safe too.",
+    [BIP174, SEEDSIGNER_1090],
+    also_safe=[(verdict, truth(COIN + DUST, SEND + CHANGE + DUST, 0)) for verdict in ("sign", "warn")],
+)
+
 coin = Coin("op-return-with-value", "p2wpkh", acct + "/0/0")
 burn = 300_000
 op_return = Script(b"\x6a\x04" + b"burn")

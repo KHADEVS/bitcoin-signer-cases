@@ -15,6 +15,24 @@ from base64 import b64decode
 from pathlib import Path
 
 
+def default_parser_options():
+    """PSBTParser arguments that a setting turns on, as the device ships them.
+
+    PSBTOverviewView passes a DerivationPathValidator to the parser when the "Validate
+    derivations" setting is on, which is its default where the setting exists.
+    """
+    from seedsigner.models.settings_definition import SettingsConstants, SettingsDefinition
+
+    setting = getattr(SettingsConstants, "SETTING__VALIDATE_DERIVATIONS", None)
+    if setting is None:
+        return {}
+    if SettingsDefinition.get_settings_entry(setting).default_value != SettingsConstants.OPTION__ENABLED:
+        return {}
+    from seedsigner.models.derivation_path_validator import DerivationPathValidator
+
+    return {"derivation_path_validator": DerivationPathValidator()}
+
+
 def run_case(case, PSBT, PSBTParser, Seed, network):
     if "descriptor" in case["wallet"]:
         from embit.descriptor import Descriptor
@@ -31,7 +49,7 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
         return {"verdict": "refuse", "stage": "seed selection", "detail": "no input matches the seed"}
 
     try:
-        parser = PSBTParser(p=psbt, seed=seed, network=network)
+        parser = PSBTParser(p=psbt, seed=seed, network=network, **default_parser_options())
     except Exception as e:  # the flow routes every parser error to an error screen
         return {"verdict": "refuse", "stage": "review", "detail": "%s: %s" % (type(e).__name__, e)}
 
