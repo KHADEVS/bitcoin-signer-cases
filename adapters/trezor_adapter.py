@@ -60,8 +60,9 @@ def sats(text):
 
 
 class Driver(threading.Thread):
-    """Reads every new screen, records it, then confirms it (holding, for screens that
-    need a hold). Transitions, progress screens and the homescreen are not touched."""
+    """Reads every new screen, records it, then confirms it with a 1.5-second press, long
+    enough for screens that need a hold. Transitions, progress screens and the homescreen
+    are not touched."""
 
     def __init__(self, debug):
         super().__init__(daemon=True)

@@ -45,8 +45,8 @@
       "BDK is a library, so the review is what a wallet built on it gets from it: the fee from `PsbtUtils::fee_amount` and the outputs sorted with `Wallet::is_mine`.",
       "`Wallet::sign` is deprecated in 3.2.0, and [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647) removes it for 4.0.",
       "`outputs-exceed-inputs`: `PsbtUtils::fee_amount` panics. Open issue [bdk_wallet#558](https://github.com/bitcoindevkit/bdk_wallet/issues/558), fix in [PR #564](https://github.com/bitcoindevkit/bdk_wallet/pull/564). Counted as a refusal, since a wallet that crashes signs nothing.",
-      "`legacy-input-without-prev-tx`, `segwit-v0-inputs-without-prev-tx` and the sighash cases: the review shows the PSBT's own numbers, then `Wallet::sign` refuses to sign.",
-      "the two witness script cases are refused because `SignOptions::default()` asks for the previous transaction (`MissingNonWitnessUtxo`).",
+      "`legacy-input-without-prev-tx`, `segwit-v0-inputs-without-prev-tx` and the sighash cases: the review shows the PSBT's own numbers, then `Wallet::sign` returns an error and signs nothing.",
+      "the two witness script cases get no signature: after the review, `Wallet::sign` stops with `MissingNonWitnessUtxo`, since `SignOptions::default()` asks for the previous transaction.",
       "`input-tapscript-leaf-with-our-key`: `Wallet::sign` signs every script path leaf that holds a key of the wallet. This is the documented default, `SignOptions::tap_leaves_options` set to `TapLeavesOptions::All`; a wallet can set it to `None`. Whether the input is one of the wallet's own coins is not checked.",
       "the four `input-paths` cases get no signature: `Wallet::sign` signs only with the keys of the wallet's own descriptors, which are account 0.",
       "`foreign-input-with-our-derivation-claim`: `Wallet::sign` signs with the key the derivation record names without checking that the input's script uses it. The signature cannot spend the coin.",
@@ -75,7 +75,7 @@
     "library": "`check_prevouts` and `check_sighashes` from `examples/signing_checks.rs`, then `bitcoin::Psbt::sign` 0.32.102",
     "notes": [
       "the two checks are copied unchanged into `adapters/bdk/src/checks.rs`; the review is the same as bdk-wallet-sign.",
-      "the bdk_wallet#647 checks refuse the two witness script cases, because they require the previous transaction. `input-tapscript-leaf-with-our-key` is signed, as with `Psbt::sign` alone.",
+      "the two witness script cases get no signature: the bdk_wallet#647 checks stop them before `Psbt::sign`, because they require the previous transaction. `input-tapscript-leaf-with-our-key` is signed, as with `Psbt::sign` alone.",
       "`input-paths`: as `Psbt::sign` alone; the bdk_wallet#647 checks do not look at the inputs' paths.",
       "`foreign-input-with-our-derivation-claim`: as `Psbt::sign` alone; the bdk_wallet#647 checks pass this input, whose previous transaction is attached and matches."
     ]
