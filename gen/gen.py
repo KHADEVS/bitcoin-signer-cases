@@ -1035,7 +1035,8 @@ def to_wallet(wallet, branch, index, value=CHANGE, claimed=None):
 # The unspendable internal key as an extended key: BIP-341's point with a chain code, so
 # that no one can sign for any key derived from it either
 NUMS_XPUB = bip32.HDKey(NUMS, sha256(NUMS.sec()).digest(), version=NETWORK["xpub"]).to_base58()
-SH_WALLET = DescriptorWallet("sh(sortedmulti(2,%s,%s,%s))", COSIGNERS, "m/45h/0", "p2sh")
+# m/45h with no cosigner level, as Krux, SeedSigner and Sparrow set up legacy multisig
+SH_WALLET = DescriptorWallet("sh(sortedmulti(2,%s,%s,%s))", COSIGNERS, "m/45h", "p2sh")
 NESTED_WALLET = DescriptorWallet("sh(wsh(sortedmulti(2,%s,%s,%s)))", COSIGNERS, "m/48h/1h/0h/1h", "p2sh-p2wsh")
 TR_WALLET = DescriptorWallet(
     "tr(" + NUMS_XPUB + "/<0;1>/*,multi_a(2,%s,%s,%s))", COSIGNERS, MS_ACCOUNT, "p2tr", "miniscript"
