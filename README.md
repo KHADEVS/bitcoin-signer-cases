@@ -16,7 +16,7 @@ The first run, on 18 November 2026, had SeedSigner's development branch failing 
 
 The coordinator, the software on a computer that builds the PSBT, is the part a signing device is there to distrust. Most of what a PSBT says about inputs, change and keys is a claim the device has to check against the seed or against what the signature commits to. The ways those checks go wrong are well known and keep coming back: fee lies on inputs whose amounts the sighash does not commit, change that carries our key in its metadata but pays someone else, signatures whose sighash leaves the outputs open.
 
-Signer projects fix these one at a time, each with its own tests. From September to the end of November 2026, SeedSigner merged fourteen pull requests into its PSBT parser, Krux nine into its PSBT code and vendored embit, and embit's `hardened` branch, which Krux vendors, twenty more. A shared corpus lets each project check itself against what the others have already learned, and catches the same mistake when it comes back.
+Signer projects fix these one at a time, each with its own tests. From September to the end of November 2026, SeedSigner merged fourteen pull requests into its PSBT parser, Krux nine into its PSBT code and vendored embit, and embit's `hardened` branch, whose code Krux vendors, twenty more. A shared corpus lets each project check itself against what the others have already learned, and catches the same mistake when it comes back.
 
 ## What a case holds
 
