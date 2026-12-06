@@ -1,0 +1,39 @@
+# Runs the cases of https://github.com/KHADEVS/bitcoin-signer-cases against this checkout
+# of SeedSigner. To use it, copy it to .github/workflows/signer-cases.yml in SeedSigner's
+# repository and put a commit of the cases at `ref`.
+#
+# The job fails when a case that passed in the results recorded at that commit fails
+# here. The failures already recorded there are listed in the log and do not fail it.
+name: Signer cases
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  signer-cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the cases
+        uses: actions/checkout@v4
+        with:
+          repository: KHADEVS/bitcoin-signer-cases
+          # A commit, not a branch: what runs here changes only when this line does
+          ref: COMMIT_OF_THE_CASES
+          path: signer-cases
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install SeedSigner's own dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the cases
+        run: python -I signer-cases/check.py seedsigner .

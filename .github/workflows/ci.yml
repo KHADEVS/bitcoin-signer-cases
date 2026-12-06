@@ -65,3 +65,8 @@ jobs:
           ../venv-krux/bin/python -I adapters/krux_qr.py --corpus ../krux cases results/krux-develop.json > results/qr-corpus-krux-develop.json
           ../venv-ss/bin/python -I qr_report.py > /dev/null
           git diff --exit-code -- results
+
+      - name: The one-command check finds no regression on the same commits
+        run: |
+          ../venv-ss/bin/python -I check.py seedsigner ../seedsigner
+          ../venv-krux/bin/python -I check.py krux ../krux

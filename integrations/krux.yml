@@ -1,0 +1,49 @@
+# Runs the cases of https://github.com/KHADEVS/bitcoin-signer-cases against this checkout
+# of Krux. To use it, copy it to .github/workflows/signer-cases.yml in Krux's repository
+# and put a commit of the cases at `ref`.
+#
+# The job fails when a case that passed in the results recorded at that commit fails
+# here. The failures already recorded there are listed in the log and do not fail it.
+name: Signer cases
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  signer-cases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+
+      - name: Fetch the cases
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: KHADEVS/bitcoin-signer-cases
+          # A commit, not a branch: what runs here changes only when this line does
+          ref: COMMIT_OF_THE_CASES
+          path: signer-cases
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: ">=0.13.6"
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12.15
+
+      - name: Sync dependencies
+        run: uv sync --frozen --python 3.12.15
+
+      - name: Run the cases
+        run: uv run --frozen --no-sync --python 3.12.15 python -I signer-cases/check.py krux .

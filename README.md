@@ -112,6 +112,17 @@ What this does not cover: SeedSigner, Krux and BDK run on CPython or as a librar
 
 ## Running
 
+To check a signer in one go, in an environment that holds the signer's own dependencies (`pip install -r requirements.txt` in SeedSigner's checkout, `uv sync` in Krux's, with its submodules):
+
+```
+python -I check.py seedsigner <seedsigner checkout>
+python -I check.py krux <krux checkout>
+```
+
+`check.py` runs the PSBTs of `cases/`, the sequences of `qr-cases/`, and `cases/` again as QR animations, grades them as the two reports do, and compares with the results recorded here. A case that passed in the record and fails on the checkout is a regression, and the command ends with 1. A case that already failed in the record is listed as known, one that now passes as fixed, and one whose grade is the same while the signer does something else (another warning, another way to refuse) as changed; none of these fail the command, unless `--strict` is given for the known failures. It ends with 2 when an adapter could not run at all, which is no result about the signer. [integrations/](integrations) holds a workflow that runs it on each project's own pull requests.
+
+The steps one by one, which is what CI here runs:
+
 ```
 pip install -r requirements.txt              # embit 0.8.0, as SeedSigner pins it
 python -I gen/gen.py                         # write cases/
