@@ -1,0 +1,51 @@
+{
+  "id": "pmofn-two-transfers-spliced",
+  "family": "mixed",
+  "format": "pmofn",
+  "level": "should",
+  "title": "pMofN, the first frame of another transfer",
+  "what": "Two payments from the same wallet, same number of frames: 600,000 sat in one, 100,000 sat in the other. The camera takes frame 1 of the second and the rest of the first. The format has no checksum, so nothing in the frames says they do not belong together, and their sum is a third transaction that pays 100,000 sat, returns 390,000 and leaves 510,000 as fee. A signer that reads it shows that transaction truthfully; only its fee warning, if it has one, tells the user something went wrong.",
+  "acceptable": [
+    "complete:a",
+    "complete:b",
+    "incomplete",
+    "stopped",
+    "complete:spliced"
+  ],
+  "note": "pMofN frames carry no checksum: a signer cannot tell this splice from a transfer.",
+  "wallet_of": "baseline-p2wpkh",
+  "views": {
+    "a": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    },
+    "b": {
+      "inputs": 1000000,
+      "spend": 100000,
+      "change": 890000,
+      "fee": 10000
+    },
+    "spliced": {
+      "inputs": 1000000,
+      "spend": 100000,
+      "change": 390000,
+      "fee": 510000
+    }
+  },
+  "payloads": {
+    "a": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "b": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psqQlA0AAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "spliced": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA=="
+  },
+  "frames": [
+    "p1of7 cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAA",
+    "p2of7 AAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAA",
+    "p3of7 AAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAA",
+    "p4of7 FgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGM",
+    "p5of7 oSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAA",
+    "p6of7 AAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAA",
+    "p7of7 AAAAAA=="
+  ]
+}

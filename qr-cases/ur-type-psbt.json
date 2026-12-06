@@ -1,0 +1,31 @@
+{
+  "id": "ur-type-psbt",
+  "family": "mixed",
+  "format": "ur",
+  "level": "should",
+  "title": "UR, typed psbt instead of crypto-psbt",
+  "what": "The same fragments under the type name the registry now prefers, `psbt`.",
+  "acceptable": [
+    "complete:a",
+    "incomplete",
+    "stopped"
+  ],
+  "wallet_of": "baseline-p2wpkh",
+  "views": {
+    "a": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "payloads": {
+    "a": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA=="
+  },
+  "frames": [
+    "ur:psbt/1-4/lpadaacfadjlcydnjypadihdhhhkadjzjojkidjyzmadaejsaoaeaeaeadoytijotllnurwyaychyajocelfbddsbdutpedmasvtsectcsghwnldjefeaymhldaeaeaeaeaezczmzmzmaortdiasaeaeaeaeaecmaebbdwrssgstpyutoeiaghhydkcswladglhfaoroolsgjowfahoyhglaur",
+    "ur:psbt/2-4/lpaoaacfadjlcydnjypadihdhhaeaeaeaeaecmaebbdleepkcewtbkgupfgooemenbftkifewtolmklugmaeaeaeaeaeadaegmaoaeaeaeadfltthdykmtlncpoersftcsurdkzernvoreoxfeswjowndlwtoevaskjptlbtmhtpaeaeaeaeaezmzmzmzmadfzfwbsaeaeaeaeaecmpfhsfeaa",
+    "ur:psbt/3-4/lpaxaacfadjlcydnjypadihdhhaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoyaeaeaeaeadadctfzfwbsaeaeaeaeaecmaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoycpamaovdpydaemretynnmsaxaspkvtjtnngawfjzvysozerktyglspvtttsfnbqzgmkiihcp",
+    "ur:psbt/4-4/lpaaaacfadjlcydnjypadihdhhytsrcfcsjksktnbkghaeaelaadaeaelaaeaeaelaaeaeaeaeaeaeaeaeaeaecpaoaxhlgawpsnghtiasnnfxioidktstoltyidhlhscapdlehlwkndytgyknktmeosktoncsjksktnbkghaeaelaadaeaelaaeaeaelaadaeaeaeaeaeaeaeaeaesontfhdt"
+  ]
+}

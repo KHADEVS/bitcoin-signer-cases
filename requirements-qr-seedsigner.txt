@@ -1,0 +1,5 @@
+# What adapters/seedsigner_qr.py needs on top of requirements.txt: urtypes, from the
+# commit archive SeedSigner pins in its own requirements.txt, with the same hash.
+#   pip install --require-hashes -r requirements-qr-seedsigner.txt
+urtypes @ https://github.com/selfcustody/urtypes/archive/7fb280eab3b3563dfc57d2733b0bf5cbc0a96a6a.tar.gz \
+    --hash=sha256:bab06f952d9c93c8756068e2252751840b3c7ba102cdb273c4325c57e991bd2e

@@ -1,0 +1,26 @@
+{
+  "id": "ur-single-frame",
+  "family": "in-order",
+  "format": "ur",
+  "level": "baseline",
+  "title": "UR, the whole transaction in one frame",
+  "what": "A UR without a sequence, as a wallet writes it when the QR code is large enough.",
+  "acceptable": [
+    "complete:a"
+  ],
+  "wallet_of": "baseline-p2wpkh",
+  "views": {
+    "a": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
+  "payloads": {
+    "a": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA=="
+  },
+  "frames": [
+    "ur:crypto-psbt/hkadjzjojkidjyzmadaejsaoaeaeaeadoytijotllnurwyaychyajocelfbddsbdutpedmasvtsectcsghwnldjefeaymhldaeaeaeaeaezczmzmzmaortdiasaeaeaeaeaecmaebbdwrssgstpyutoeiaghhydkcswladglhfaoroolsgjowfahaeaeaeaeaecmaebbdleepkcewtbkgupfgooemenbftkifewtolmklugmaeaeaeaeaeadaegmaoaeaeaeadfltthdykmtlncpoersftcsurdkzernvoreoxfeswjowndlwtoevaskjptlbtmhtpaeaeaeaeaezmzmzmzmadfzfwbsaeaeaeaeaecmaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoyaeaeaeaeadadctfzfwbsaeaeaeaeaecmaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoycpamaovdpydaemretynnmsaxaspkvtjtnngawfjzvysozerktyglspvtttsfnbqzytsrcfcsjksktnbkghaeaelaadaeaelaaeaeaelaaeaeaeaeaeaeaeaeaeaecpaoaxhlgawpsnghtiasnnfxioidktstoltyidhlhscapdlehlwkndytgyknktmeosktoncsjksktnbkghaeaelaadaeaelaaeaeaelaadaeaeaeaeaeaeaeaednjypadi"
+  ]
+}

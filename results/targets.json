@@ -15,6 +15,14 @@
       "`foreign-input-with-our-derivation-claim` is refused before the review since [SeedSigner#1060](https://github.com/SeedSigner/seedsigner/pull/1060), with \"Likely an Attack!\" and \"This transaction misrepresents which keys own an input.\"",
       "the taproot multisig and miniscript cases: SeedSigner loads basic multisig descriptors only (`seedsigner/views/scan_views.py`), so these wallets cannot be set up on it. On the legacy and nested segwit multisig cases it signs the honest spends, shows the hijacked nested change as a payment, and refuses inputs from two wallets (\"Mixed inputs in the transaction\").",
       "`change-follows-dust-at-nonstandard-path`: signed without a warning, with the change counted as change. SeedSigner accepts change under the base path of any input the seed signs, here the dust's, m/84h/1h/0h/7777. [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), open, refuses it with its \"Validate derivations\" setting on, as it ships: the device shows \"Unsafe Derivation Path\" and offers only to discard the transaction. Against the development commit it branches from, that pull request changes no other result."
+    ],
+    "qr_library": "urtypes `7fb280eab3` (the archive SeedSigner pins)",
+    "qr_notes": [
+      "the six failures have two causes. In none of them does the review show anything but the transaction that would be signed.",
+      "the four `conflict` cases: `BaseAnimatedQrDecoder.add` keeps the first content seen under each frame number and drops a later frame with the same number without comparing the two. Two animations shown in turn can then end as a transaction neither wallet wrote. The review shows it as it is: a fee of 510,000 sat with the high fee warning in one order, a refusal for a negative fee in the other. [nullroute](https://github.com/Xaxis/nullroute)'s `conflicting-repeat` vector records the same behaviour for BBQr.",
+      "`ur-ten-million-fragments` and `ur-mixed-frame-of-ten-million`: the vendored UR decoder takes the fragment count from the frame without a limit. On the 64-bit desktop these results come from, the first frame cost about 560 MiB and the mixed frame did not return within the 30 seconds a case gets. [SeedSigner#970](https://github.com/SeedSigner/seedsigner/pull/970), open since August 2026, bounds the count.",
+      "`pmofn-index-above-total`, `pmofn-total-zero`, `bbqr-index-beyond-total` and `ur-fragment-altered` pass because the scan stops, but it stops on the screen for unhandled errors (an `IndexError` for the first three, an `AttributeError` for the last), not on a refusal of the QR code.",
+      "`pmofn-index-zero`: frame 0 lands in the last slot of the list, the one the frame it replaces would have filled, so the animation completes with the transaction that was sent."
     ]
   },
   {
@@ -33,6 +41,11 @@
       "`foreign-input-with-our-derivation-claim`: Krux reviews the input as its own and signs it with the key the derivation record names. The signature commits to the other key's script and cannot spend the coin. With [embit#190](https://github.com/diybitcoinhardware/embit/pull/190), open, embit makes no signature and Krux reports \"cannot sign\" after the review; the other 35 cases do not change.",
       "the eight cases on other wallet types: Krux signs the honest legacy, nested segwit and taproot multisig and miniscript spends, shows each hijacked change as a payment, and refuses inputs from two wallets (\"mixed inputs in the tx\"). For a taproot miniscript wallet its policy includes the descriptor's internal key, so the PSBT has to list that key's derivation, as an honest coordinator does and `baseline-p2tr-multisig` does: without it, Krux refuses the spend with \"policy mismatch\".",
       "`change-follows-dust-at-nonstandard-path`: Krux does not count the output as change, since its path is outside the wallet's receive and change branches, and shows it as a payment."
+    ],
+    "qr_library": "UR module [selfcustody/cUR](https://github.com/selfcustody/cUR) `34ef78e720` (the commit Krux's MaixPy fork pins), built for the host",
+    "qr_notes": [
+      "the two oversized UR frames are refused by the UR module with its `UNSUPPORTED_SIZE` error (by default it reads at most 1,024 fragments and 256 KiB a message). Krux's scan loop does not treat that answer as an error, so the camera stays on and the scan is `incomplete`.",
+      "a frame that repeats a number with another content, a total that changes and a frame number outside the total each end the scan with a `ValueError` naming the problem."
     ]
   },
   {

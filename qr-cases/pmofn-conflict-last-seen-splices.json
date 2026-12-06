@@ -1,0 +1,52 @@
+{
+  "id": "pmofn-conflict-last-seen-splices",
+  "family": "mixed",
+  "format": "pmofn",
+  "level": "should",
+  "title": "pMofN, two frames change content: keeping the last seen splices",
+  "what": "The mirror of `pmofn-conflict-first-seen-splices`: frame 1 of the first payment, frames 1 and 2 of the second, frame 2 of the first, then the rest. Here a signer that lets a later frame replace an earlier one ends with the splice. Keeping the first seen joins 600,000 sat sent with 890,000 of change, more than the 1,000,000 sat coin holds.",
+  "acceptable": [
+    "complete:a",
+    "complete:b",
+    "incomplete",
+    "stopped"
+  ],
+  "wallet_of": "baseline-p2wpkh",
+  "views": {
+    "a": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    },
+    "b": {
+      "inputs": 1000000,
+      "spend": 100000,
+      "change": 890000,
+      "fee": 10000
+    },
+    "spliced": {
+      "inputs": 1000000,
+      "spend": 100000,
+      "change": 390000,
+      "fee": 510000
+    }
+  },
+  "payloads": {
+    "a": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "b": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psqQlA0AAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "spliced": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "crossed": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psqQlA0AAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA=="
+  },
+  "frames": [
+    "p1of7 cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAA",
+    "p1of7 cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAA",
+    "p2of7 AAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psqQlA0AAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAA",
+    "p2of7 AAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAA",
+    "p3of7 AAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAA",
+    "p4of7 FgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGM",
+    "p5of7 oSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAA",
+    "p6of7 AAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAA",
+    "p7of7 AAAAAA=="
+  ]
+}

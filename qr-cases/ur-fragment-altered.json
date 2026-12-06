@@ -1,0 +1,37 @@
+{
+  "id": "ur-fragment-altered",
+  "family": "mixed",
+  "format": "ur",
+  "level": "should",
+  "title": "UR, a fragment that lies about its content",
+  "what": "Fragment 1 is rewritten with the other payment's bytes but keeps this transfer's checksum field and its own valid frame checksum. Only the check of the whole message at the end can catch it.",
+  "acceptable": [
+    "incomplete",
+    "stopped"
+  ],
+  "wallet_of": "baseline-p2wpkh",
+  "views": {
+    "a": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    },
+    "b": {
+      "inputs": 1000000,
+      "spend": 100000,
+      "change": 890000,
+      "fee": 10000
+    }
+  },
+  "payloads": {
+    "a": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AsAnCQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4pspw8wUAAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA==",
+    "b": "cHNidP8BAHECAAAAAaHQcNWG3+4IF/hwHIILJgvdry4J4MEfGFTxiWtFCJCJAAAAAAD9////AqCGAQAAAAAAFgAULL/Kx6vdomNUXiQY6QFOVgK4psqQlA0AAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSAAAAAAABAFICAAAAAUfRWPWWhiKivzoY3yT+vuK1pEXGcPEv8KLmxXLVDZDYAAAAAAD/////AUBCDwAAAAAAFgAU0MSj7wnpl7bpnjl+UY/j5BoRjKEAAAAAAQEfQEIPAAAAAAAWABTQxKPvCemXtumeOX5Rj+PkGhGMoSIGAuerJTe11J6XAwmq4G6eSfNs4cn+u9ROyODRzKC0+cMZGHPF2gpUAACAAQAAgAAAAIAAAAAAAAAAAAAAIgIDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAAA=="
+  },
+  "frames": [
+    "ur:crypto-psbt/1-4/lpadaacfadjlcydnjypadihdhhhkadjzjojkidjyzmadaejsaoaeaeaeadoytijotllnurwyaychyajocelfbddsbdutpedmasvtsectcsghwnldjefeaymhldaeaeaeaeaezczmzmzmaonblnadaeaeaeaeaecmaebbdwrssgstpyutoeiaghhydkcswladglhfaoroolsgmhmwbteeletspf",
+    "ur:crypto-psbt/2-4/lpaoaacfadjlcydnjypadihdhhaeaeaeaeaecmaebbdleepkcewtbkgupfgooemenbftkifewtolmklugmaeaeaeaeaeadaegmaoaeaeaeadfltthdykmtlncpoersftcsurdkzernvoreoxfeswjowndlwtoevaskjptlbtmhtpaeaeaeaeaezmzmzmzmadfzfwbsaeaeaeaeaecmpfhsfeaa",
+    "ur:crypto-psbt/3-4/lpaxaacfadjlcydnjypadihdhhaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoyaeaeaeaeadadctfzfwbsaeaeaeaeaecmaebbtissotwsaswlmsrpwlnneskbgymyvlvecybylkoycpamaovdpydaemretynnmsaxaspkvtjtnngawfjzvysozerktyglspvtttsfnbqzgmkiihcp",
+    "ur:crypto-psbt/4-4/lpaaaacfadjlcydnjypadihdhhytsrcfcsjksktnbkghaeaelaadaeaelaaeaeaelaaeaeaeaeaeaeaeaeaeaecpaoaxhlgawpsnghtiasnnfxioidktstoltyidhlhscapdlehlwkndytgyknktmeosktoncsjksktnbkghaeaelaadaeaelaaeaeaelaadaeaeaeaeaeaeaeaeaesontfhdt"
+  ]
+}

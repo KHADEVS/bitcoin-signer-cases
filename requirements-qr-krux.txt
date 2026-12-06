@@ -1,0 +1,5 @@
+# What adapters/krux_qr.py needs: the native UR module of the Krux firmware, built for the
+# host from the commit Krux's MaixPy fork pins. Needs a C compiler.
+#   pip install --require-hashes -r requirements-qr-krux.txt
+uUR @ https://github.com/selfcustody/cUR/archive/34ef78e720f94d766a4f5ceba2989b4a4fef4a80.tar.gz \
+    --hash=sha256:90a6240c3d0cd38d89d8c136f41d33ff25d403d7f3fba695c36263f2515d19cc

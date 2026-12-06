@@ -1,0 +1,371 @@
+{
+  "base64-cut-short": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError: invalid PSBT"
+  },
+  "base64-single-frame": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-compressed-missing-last": {
+    "outcome": "incomplete"
+  },
+  "bbqr-conflict-first-seen-splices": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Conflicting BBQr part')"
+  },
+  "bbqr-conflict-last-seen-splices": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Conflicting BBQr part')"
+  },
+  "bbqr-encoding-changes": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('BBQr header mismatch')"
+  },
+  "bbqr-in-order-base32": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-in-order-hex": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-in-order-zlib": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-index-beyond-total": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Invalid part index')"
+  },
+  "bbqr-missing-first": {
+    "outcome": "incomplete"
+  },
+  "bbqr-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-shuffled-with-repeats": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-total-1295": {
+    "outcome": "incomplete"
+  },
+  "bbqr-total-changes": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('BBQr part total mismatch')"
+  },
+  "bbqr-two-transfers-spliced": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "pmofn-conflict-first-seen-splices": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Conflicting pMofN part')"
+  },
+  "pmofn-conflict-last-seen-splices": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Conflicting pMofN part')"
+  },
+  "pmofn-frame-cut-short": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError: invalid PSBT"
+  },
+  "pmofn-in-order": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-index-above-total": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Invalid pMofN part index: 9')"
+  },
+  "pmofn-index-zero": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Invalid pMofN part index: 0')"
+  },
+  "pmofn-missing-last": {
+    "outcome": "incomplete"
+  },
+  "pmofn-missing-middle": {
+    "outcome": "incomplete"
+  },
+  "pmofn-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-shuffled-with-repeats": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-then-ur": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('substring not found')"
+  },
+  "pmofn-total-100": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Invalid pMofN part total: 100')"
+  },
+  "pmofn-total-changes": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('pMofN part total mismatch')"
+  },
+  "pmofn-total-zero": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Invalid pMofN part total: 0')"
+  },
+  "pmofn-two-transfers-interleaved": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Conflicting pMofN part')"
+  },
+  "pmofn-two-transfers-spliced": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "ur-fragment-altered": {
+    "outcome": "stopped",
+    "detail": "Error: ValueError('Failed to decode UR')"
+  },
+  "ur-in-order": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-large-shuffled": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-missing-one-fragment": {
+    "outcome": "incomplete"
+  },
+  "ur-mixed-frame-of-ten-million": {
+    "outcome": "incomplete"
+  },
+  "ur-mixed-parts-only": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-one-foreign-frame": {
+    "outcome": "incomplete"
+  },
+  "ur-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-single-frame": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-ten-million-fragments": {
+    "outcome": "incomplete"
+  },
+  "ur-two-transfers-interleaved": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-type-psbt": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  }
+}

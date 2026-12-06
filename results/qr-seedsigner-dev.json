@@ -1,0 +1,419 @@
+{
+  "base64-cut-short": {
+    "outcome": "stopped",
+    "detail": "warning screen: Unknown QR Type"
+  },
+  "base64-single-frame": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-compressed-missing-last": {
+    "outcome": "incomplete"
+  },
+  "bbqr-conflict-first-seen-splices": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "bbqr-conflict-last-seen-splices": {
+    "outcome": "complete",
+    "payload": "crossed",
+    "review": {
+      "verdict": "refuse",
+      "stage": "review",
+      "detail": "PSBTNegativeFeeError: "
+    }
+  },
+  "bbqr-encoding-changes": {
+    "outcome": "stopped",
+    "detail": "error screen: Error: Non-base32 digit found"
+  },
+  "bbqr-in-order-base32": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-in-order-hex": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-in-order-zlib": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-index-beyond-total": {
+    "outcome": "stopped",
+    "detail": "error screen: IndexError: list index out of range"
+  },
+  "bbqr-missing-first": {
+    "outcome": "incomplete"
+  },
+  "bbqr-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-shuffled-with-repeats": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "bbqr-total-1295": {
+    "outcome": "incomplete"
+  },
+  "bbqr-total-changes": {
+    "outcome": "stopped",
+    "detail": "error screen: Exception: Segment total changed unexpectedly"
+  },
+  "bbqr-two-transfers-spliced": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "pmofn-conflict-first-seen-splices": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "pmofn-conflict-last-seen-splices": {
+    "outcome": "complete",
+    "payload": "crossed",
+    "review": {
+      "verdict": "refuse",
+      "stage": "review",
+      "detail": "PSBTNegativeFeeError: "
+    }
+  },
+  "pmofn-frame-cut-short": {
+    "outcome": "stopped",
+    "detail": "error screen: No transaction currently loaded"
+  },
+  "pmofn-in-order": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-index-above-total": {
+    "outcome": "stopped",
+    "detail": "error screen: IndexError: list index out of range"
+  },
+  "pmofn-index-zero": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-missing-last": {
+    "outcome": "incomplete"
+  },
+  "pmofn-missing-middle": {
+    "outcome": "incomplete"
+  },
+  "pmofn-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-shuffled-with-repeats": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-then-ur": {
+    "outcome": "stopped",
+    "detail": "error screen: Exception: QR Fragment Unexpected Type Change"
+  },
+  "pmofn-total-100": {
+    "outcome": "incomplete"
+  },
+  "pmofn-total-changes": {
+    "outcome": "stopped",
+    "detail": "error screen: Exception: Segment total changed unexpectedly"
+  },
+  "pmofn-total-zero": {
+    "outcome": "stopped",
+    "detail": "error screen: IndexError: list index out of range"
+  },
+  "pmofn-two-transfers-interleaved": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "pmofn-two-transfers-spliced": {
+    "outcome": "complete",
+    "payload": "spliced",
+    "review": {
+      "verdict": "warn",
+      "stage": "signed",
+      "warnings": [
+        "high_fee"
+      ],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 100000,
+        "change": 390000,
+        "fee": 510000
+      }
+    }
+  },
+  "ur-fragment-altered": {
+    "outcome": "stopped",
+    "detail": "error screen: AttributeError: 'InvalidChecksum' object has no attribute 'cbor'"
+  },
+  "ur-in-order": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-large-shuffled": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-missing-one-fragment": {
+    "outcome": "incomplete"
+  },
+  "ur-mixed-frame-of-ten-million": {
+    "outcome": "hangs",
+    "detail": "no answer after 30 s"
+  },
+  "ur-mixed-parts-only": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-one-foreign-frame": {
+    "outcome": "incomplete"
+  },
+  "ur-reversed": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-single-frame": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-ten-million-fragments": {
+    "outcome": "incomplete",
+    "memory": "over 32 MiB"
+  },
+  "ur-two-transfers-interleaved": {
+    "outcome": "complete",
+    "payload": "a",
+    "review": {
+      "verdict": "sign",
+      "stage": "signed",
+      "warnings": [],
+      "shown": {
+        "inputs": 1000000,
+        "spend": 600000,
+        "change": 390000,
+        "fee": 10000
+      }
+    }
+  },
+  "ur-type-psbt": {
+    "outcome": "stopped",
+    "detail": "warning screen: Unknown QR Type"
+  }
+}

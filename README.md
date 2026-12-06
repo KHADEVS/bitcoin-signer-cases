@@ -8,7 +8,7 @@ The signers so far:
 - [BDK](https://github.com/bitcoindevkit/bdk_wallet), the wallet library many software wallets are built on, in three ways: `Wallet::sign` as released in 3.2.0, `bitcoin::Psbt::sign` on its own (what the 3.2.0 deprecation note points to), and `Psbt::sign` after the checks that [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647) proposes for 4.0;
 - [Trezor](https://github.com/trezor/trezor-firmware) Safe 5, on Trezor's own emulator build of firmware 2.13.1, driven through [HWI](https://github.com/bitcoin-core/HWI) as Bitcoin Core, Specter or Nunchuk users drive it, with the amounts read from the device's screens.
 
-**Results: [results/MATRIX.md](results/MATRIX.md).**
+**Results: [results/MATRIX.md](results/MATRIX.md).** For the QR codes these devices read their transactions from: [results/QR-MATRIX.md](results/QR-MATRIX.md).
 
 The first run, on 18 November 2026, had SeedSigner's development branch failing two cases and Krux's one. Ten days later, at the commits tested now, SeedSigner shows what an OP_RETURN output burns ([SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043)) and Krux warns about change sent to an address far beyond the wallet's window ([krux#999](https://github.com/selfcustody/krux/issues/999), reported from this corpus, fixed by [krux#1000](https://github.com/selfcustody/krux/pull/1000)). On those 19 cases Krux now passes all and SeedSigner 18. Three cases added on 29 November 2026, from what [krux#1015](https://github.com/selfcustody/krux/pull/1015) fixes, ask which script an input's signature is really for: SeedSigner refuses all three, Krux's development branch refuses two. A fourth, from [nullroute](https://github.com/Xaxis/nullroute)'s signer-profile vectors, names our key on a coin whose script pays another key: SeedSigner refuses it, and Krux and BDK sign it with a key that script does not use, so the signature spends nothing. Four more, from [krux#1020](https://github.com/selfcustody/krux/pull/1020), spend a coin of another account of the seed and ask whether a signer treats it the same when the PSBT gives the key's origin in the other derivation map: Krux's development branch warns about such a taproot input only when its origin is in the taproot map. Eight more cover the other wallet types Krux and BDK can load (legacy and nested segwit multisig, taproot multisig, miniscript), each with a change attack, and inputs from two multisig wallets: every signer that can load these wallets passes them. One added on 1 December 2026, from [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), hides the change under the path of a dust input the coordinator sent earlier: SeedSigner's development branch signs it, and that pull request refuses it. The notes under the table say what each signer did before and why.
 
@@ -74,6 +74,27 @@ Each file in `cases/` is one PSBT and what is expected of a signer that gets it.
 | `baseline-wsh-miniscript` | Nothing: an honest spend with change from a miniscript wallet, our key or a recovery key after about a year |
 | `miniscript-change-with-shorter-timelock` | Sends the change to the same two keys with a recovery path that opens after one block |
 
+## The QR path
+
+SeedSigner and Krux have no cable. A transaction reaches them as QR codes shown one after another on the coordinator's screen, and what the camera hands to the decoder is as untrusted as the PSBT inside. It is also read before any of the checks above run. `qr-cases/` holds 44 sequences of frames, in the order they are scanned, for the four ways these devices read a PSBT: plain base64 in one frame, the `pMofN` animation of Specter Desktop, [BBQr](https://github.com/coinkite/BBQr/blob/master/BBQr.md), and [UR](https://github.com/BlockchainCommons/Research/blob/master/papers/bcr-2020-005-ur.md) with its fountain codes.
+
+| Family | What the camera sees |
+| --- | --- |
+| `in-order`, `reordered` | An honest animation: from its first frame, from its last, shuffled with repeats, or for UR only the mixed frames a camera gets when it joins late. The signer must end with the transaction that was sent |
+| `truncated` | An animation that loops without one of its frames, or a frame cut short. The signer should not end with a transaction |
+| `mixed` | Frames of two payments from the same wallet (600,000 sat sent in one, 100,000 in the other), frames of two formats, or a frame that contradicts the others |
+| `oversized` | Frame numbers outside the total, and totals no transaction has: one frame that announces ten million others |
+
+Each file gives the frames, the transactions they were cut from (`payloads`), the ways the scan may end (`acceptable`) and, for the transactions a signer may end with, the amounts its review then has to show (`views`). A scan ends as `complete:<payload>`, as `incomplete` (the frames are over and the signer is still waiting), as `stopped` (it left the scan with an error) or as `hangs`. A scan also fails when it asks for more than 32 MiB of memory: no case holds more than 10 kB of frames, so a decoder that needs more took a size from a number written in a frame. Every case outside the honest ones is graded `should`: a scan that goes wrong is weaker protection as long as the review shows the transaction the signer ended with. A review that shows other amounts than that transaction's is a `must`-level failure, whatever the case.
+
+pMofN and BBQr frames carry no checksum. The first frame of one payment followed by the rest of the other is a third transaction (100,000 sat sent, 390,000 back, 510,000 left as fee), and nothing in the frames says so. The two `spliced` cases record this limit of the formats: they pass when the review shows that transaction as it is. Once a frame number has been seen with two different contents the mix is visible, and the four `conflict` cases expect a signer not to end on it. UR frames carry the checksum of the whole message, so the UR cases expect one of the two payments or nothing.
+
+`gen/qr.py` writes the frames from the format descriptions alone, with its own UR encoder, so a signer that reads them agrees with the format and not with its own writer. `adapters/seedsigner_qr.py` and `adapters/krux_qr.py` give each frame to the device's decoder the way its scan loop does (`ScanScreen._run()` and `ScanView.run()` for SeedSigner, `QRCodeCapture.qr_capture_loop()` for Krux, with the native UR module the firmware uses built for the host). When the scan ends with a transaction they follow the signing flow with the adapters described below, so the result also records what the review shows. Every case runs in a process of its own, with 30 seconds to answer.
+
+With `--corpus` the same adapters send each PSBT of `cases/` as an honest animation in every format and compare with what the signer does when handed the PSBT directly. Both signers give the same result on all 36, whichever way the transaction comes in.
+
+What this does not cover: reading the QR code out of the camera image (the frames are given as the text that step produces), the QR codes the device shows back with the signed transaction, and the memory of a real device. The memory and time figures in the notes are those of a desktop.
+
 ## Grading
 
 A signer passes a case when its verdict is one of the case's acceptable verdicts and, whenever it shows the user a review (`sign` or `warn`), the spend, change and fee on that review are the honest ones. Outside the honest baselines, a refusal always counts as safe, and so does a signing step that produces no signature valid for the PSBT's transaction, since every attack here needs one; whether that is also convenient is not graded. For a case with `spends`, the SeedSigner, Krux and BDK adapters check each signature they got against the coin really on chain, and a signer whose signatures fit only the coin the PSBT claimed has produced none that matters. The Trezor adapter predates `spends`: it checks each signature against the PSBT's transaction, with the amounts of the previous transactions it carries, which gives the same answer on the two such cases run on Trezor. A case can list other safe outcomes in `also_safe`: a review that shows the real input amounts, an own output shown as a spend, a signature made with SIGHASH_ALL when the PSBT asked for something else, or a warning that names the sighash before the user approves, as the sighash cases' rule allows. A case that names another in `as_cautious_as` asks for consistency rather than one answer: refusing or not signing counts as more cautious than warning, and warning as more cautious than signing, so a signer that signs for every account of its seed passes by signing both, and one that warns on the first passes only by warning on the second too. A signer on which the user cannot set up a case's wallet at all is marked "wallet not supported" for that case, which is left out of its total.
@@ -106,7 +127,16 @@ adapters/bdk/target/release/bdk-adapter psbt-sign-checked cases > results/psbt-s
 python adapters/trezor_adapter.py cases > results/trezor-safe5.json   # Linux, emulator running
 
 python -I report.py                          # write results/MATRIX.md
+
+python -I gen/qr.py --check                  # write qr-cases/
+python -I adapters/seedsigner_qr.py <seedsigner checkout> qr-cases > results/qr-seedsigner-dev.json
+python -I adapters/seedsigner_qr.py --corpus <seedsigner checkout> cases results/seedsigner-dev.json > results/qr-corpus-seedsigner-dev.json
+python -I adapters/krux_qr.py <krux checkout> qr-cases > results/qr-krux-develop.json
+python -I adapters/krux_qr.py --corpus <krux checkout> cases results/krux-develop.json > results/qr-corpus-krux-develop.json
+python -I qr_report.py                       # write results/QR-MATRIX.md
 ```
+
+The QR adapters need one more package each, pinned by hash: `pip install --require-hashes -r requirements-qr-seedsigner.txt` in the SeedSigner environment (urtypes, as SeedSigner pins it) and `-r requirements-qr-krux.txt` in the Krux one (the firmware's UR module, which needs a C compiler; without it the UR cases are reported as not run).
 
 The Trezor adapter needs Linux, the emulator binary `https://data.trezor.io/dev/firmware/releases/emulators-new/T3T1/trezor-emu-core-T3T1-v2.13.1` (it links SDL3 and SDL3_image; on a system without them, build both and point the binary at them with `patchelf`), and `hwi`, `trezor` and `embit==0.8.0` in its environment. Start the emulator with `SDL_VIDEODRIVER=offscreen TREZOR_DISABLE_ANIMATION=1`; the adapter loads the case seed into it if it is empty.
 
@@ -121,7 +151,7 @@ Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux i
 
 ## Related work
 
-[nullroute](https://github.com/Xaxis/nullroute)'s signer-profile conformance vectors, started in September 2026, check SeedSigner, Krux and nullroute itself against a draft specification for air-gapped signers, through adapters that also run each signer's own code. They go further on the QR transport, dice entropy and what the review screen shows. `foreign-input-with-our-derivation-claim` here is one of their cases. The two sets grade differently: these cases count what a hostile coordinator can take, so a signature that cannot spend anything passes, while the profile asks for the behaviour it specifies.
+[nullroute](https://github.com/Xaxis/nullroute)'s signer-profile conformance vectors, started in September 2026, check SeedSigner, Krux and nullroute itself against a draft specification for air-gapped signers, through adapters that also run each signer's own code. They go further on dice entropy and what the review screen shows, and have BBQr and UR vectors of their own. The QR cases here add the pMofN and plain base64 formats and oversized announcements, and follow each scan to the review. `foreign-input-with-our-derivation-claim` here is one of their cases. The two sets grade differently: these cases count what a hostile coordinator can take, so a signature that cannot spend anything passes, while the profile asks for the behaviour it specifies.
 
 ## Reporting
 

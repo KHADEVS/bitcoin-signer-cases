@@ -32,8 +32,10 @@ jobs:
         run: |
           python -m venv ../venv-ss
           ../venv-ss/bin/pip install -q -r requirements.txt
+          ../venv-ss/bin/pip install -q --require-hashes -r requirements-qr-seedsigner.txt
           python -m venv ../venv-krux
           ../venv-krux/bin/pip install -q pyqrcode==1.2.1
+          ../venv-krux/bin/pip install -q --require-hashes -r requirements-qr-krux.txt
 
       - name: BDK adapter
         run: cargo build -q --release --locked --manifest-path adapters/bdk/Cargo.toml
@@ -41,7 +43,8 @@ jobs:
       - name: The cases rebuild exactly as committed
         run: |
           ../venv-ss/bin/python -I gen/gen.py
-          git diff --exit-code -- cases
+          ../venv-ss/bin/python -I gen/qr.py --check
+          git diff --exit-code -- cases qr-cases
 
       - name: Each signer still does what results/ records
         run: |
@@ -52,4 +55,13 @@ jobs:
           $bdk psbt-sign cases > results/psbt-sign-alone.json
           $bdk psbt-sign-checked cases > results/psbt-sign-with-checks.json
           ../venv-ss/bin/python -I report.py > /dev/null
+          git diff --exit-code -- results
+
+      - name: Each signer still reads the QR sequences as results/ records
+        run: |
+          ../venv-ss/bin/python -I adapters/seedsigner_qr.py ../seedsigner qr-cases > results/qr-seedsigner-dev.json
+          ../venv-ss/bin/python -I adapters/seedsigner_qr.py --corpus ../seedsigner cases results/seedsigner-dev.json > results/qr-corpus-seedsigner-dev.json
+          ../venv-krux/bin/python -I adapters/krux_qr.py ../krux qr-cases > results/qr-krux-develop.json
+          ../venv-krux/bin/python -I adapters/krux_qr.py --corpus ../krux cases results/krux-develop.json > results/qr-corpus-krux-develop.json
+          ../venv-ss/bin/python -I qr_report.py > /dev/null
           git diff --exit-code -- results
