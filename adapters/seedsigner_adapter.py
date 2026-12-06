@@ -34,7 +34,9 @@ def default_parser_options():
     return {"derivation_path_validator": DerivationPathValidator()}
 
 
-def run_case(case, PSBT, PSBTParser, Seed, network):
+def run_case(case, PSBT, PSBTParser, Seed, network, psbt=None):
+    """`psbt` is the transaction the device has in hand when it did not read the case's
+    own, as after a QR scan."""
     if "descriptor" in case["wallet"]:
         from embit.descriptor import Descriptor
 
@@ -50,7 +52,8 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
         if is_supported is not None and not is_supported(descriptor):
             return {"verdict": "unsupported", "stage": "wallet",
                     "detail": "SeedSigner verifies only sortedmulti() descriptors with /{0,1}/* keys"}
-    psbt = PSBT.parse(b64decode(case["psbt"]))
+    if psbt is None:
+        psbt = PSBT.parse(b64decode(case["psbt"]))
     seed = Seed(case["wallet"]["mnemonic"].split())
 
     if not PSBTParser.has_matching_input_fingerprint(psbt=psbt, seed=seed, network=network):
@@ -118,8 +121,8 @@ def run_case(case, PSBT, PSBTParser, Seed, network):
     return {"verdict": "warn" if warnings else "sign", "stage": "signed", "warnings": warnings, "shown": shown}
 
 
-def main():
-    checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
+def load(checkout: Path):
+    """Imports SeedSigner's code from the checkout. Returns `run(case, psbt=None)`."""
     sys.path.insert(0, str(checkout / "src"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # onchain.py, next to this file
 
@@ -132,10 +135,16 @@ def main():
     from seedsigner.models.settings_definition import SettingsConstants
 
     networks = {"testnet": SettingsConstants.TESTNET, "mainnet": SettingsConstants.MAINNET}
+    return lambda case, psbt=None: run_case(case, PSBT, PSBTParser, Seed, networks[case["wallet"]["network"]], psbt)
+
+
+def main():
+    checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    run = load(checkout)
     results = {}
     for path in sorted(cases_dir.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
-        results[case["id"]] = run_case(case, PSBT, PSBTParser, Seed, networks[case["wallet"]["network"]])
+        results[case["id"]] = run(case)
     sys.stdout.reconfigure(newline="\n")
     json.dump(results, sys.stdout, indent=2)
     print()

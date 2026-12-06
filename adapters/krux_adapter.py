@@ -30,14 +30,18 @@ def install_stand_ins(checkout: Path):
     from embit.util import secp256k1
     from tests import shared_mocks as sm
 
-    # The native BC-UR extension is only reached for UR input; cases are raw bytes.
-    uur = types.ModuleType("uUR")
+    # The native BC-UR extension is only reached for UR input. The cases of cases/ are
+    # raw bytes and run without it; the QR cases use it when it is installed.
+    try:
+        import uUR as uur
+    except ImportError:
+        uur = types.ModuleType("uUR")
 
-    class UR:
-        pass
+        class UR:
+            pass
 
-    uur.UR = UR
-    uur.Types = mock.MagicMock()
+        uur.UR = UR
+        uur.Types = mock.MagicMock()
 
     stand_ins = {
         "uUR": uur,
@@ -68,7 +72,10 @@ def install_stand_ins(checkout: Path):
     sys.print_exception = lambda *_: None
 
 
-def run_case(case, k):
+def run_case(case, k, scanned=None, loaded=None):
+    """`scanned` is what a QR scan returned, the data and its format, when the device
+    did not read the case's own PSBT. `loaded` is called with the PSBTSigner once Krux
+    has parsed the transaction."""
     descriptor = case["wallet"].get("descriptor")
     policy = {"multisig": k.TYPE_MULTISIG, "miniscript": k.TYPE_MINISCRIPT}.get(
         case["wallet"].get("policy"), k.TYPE_SINGLESIG
@@ -89,10 +96,13 @@ def run_case(case, k):
         except Exception as e:
             return {"verdict": "unsupported", "stage": "wallet",
                     "detail": "the descriptor does not load: %s: %s" % (type(e).__name__, e)}
+    data, qr_format = scanned or (b64decode(case["psbt"]), k.FORMAT_NONE)
     try:
-        signer = k.PSBTSigner(wallet, b64decode(case["psbt"]), k.FORMAT_NONE)
+        signer = k.PSBTSigner(wallet, data, qr_format)
     except Exception as e:
         return {"verdict": "refuse", "stage": "load", "detail": "%s: %s" % (type(e).__name__, e)}
+    if loaded:
+        loaded(signer)
 
     warnings = []
     try:
@@ -143,8 +153,8 @@ def run_case(case, k):
     return {"verdict": "warn" if warnings else "sign", "stage": "signed", "warnings": warnings, "shown": shown}
 
 
-def main():
-    checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
+def load(checkout: Path):
+    """Imports Krux's code from the checkout. Returns `run(case, scanned=None, loaded=None)`."""
     install_stand_ins(checkout)
     sys.path.insert(0, str(Path(__file__).resolve().parent))  # onchain.py, next to this file
 
@@ -159,10 +169,16 @@ def main():
     k = types.SimpleNamespace(NETWORKS=NETWORKS, TYPE_SINGLESIG=TYPE_SINGLESIG, TYPE_MULTISIG=TYPE_MULTISIG,
                               TYPE_MINISCRIPT=TYPE_MINISCRIPT, Key=Key, SPEND=SPEND,
                               PSBTSigner=PSBTSigner, FORMAT_NONE=FORMAT_NONE, Wallet=Wallet)
+    return lambda case, scanned=None, loaded=None: run_case(case, k, scanned, loaded)
+
+
+def main():
+    checkout, cases_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    run = load(checkout)
     results = {}
     for path in sorted(cases_dir.glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
-        results[case["id"]] = run_case(case, k)
+        results[case["id"]] = run(case)
     sys.stdout.reconfigure(newline="\n")
     json.dump(results, sys.stdout, indent=2)
     print()
