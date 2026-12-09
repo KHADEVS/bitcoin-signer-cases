@@ -1,0 +1,90 @@
+name: Development branches
+
+# Every Monday, check.py runs the cases against the head of SeedSigner's dev branch and of
+# Krux's develop branch. A job fails when a case that passes in results/ fails there, so a
+# change upstream that undoes a check shows within a week. Each job's summary keeps what
+# check.py printed. The results in results/ are still updated by hand, with the commit that
+# results/targets.json names.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seedsigner:
+    name: SeedSigner, dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the head of dev
+        run: |
+          git clone -q --filter=blob:none --branch dev https://github.com/SeedSigner/seedsigner.git ../seedsigner
+          git -C ../seedsigner log -1 --format='%H %cd'
+
+      - name: Python environment
+        run: |
+          python -m venv ../venv-ss
+          ../venv-ss/bin/pip install -q -r requirements.txt
+          ../venv-ss/bin/pip install -q --require-hashes -r requirements-qr-seedsigner.txt
+
+      - name: Run the cases
+        run: |
+          set -o pipefail
+          ../venv-ss/bin/python -I check.py seedsigner ../seedsigner | tee ../check.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### SeedSigner, dev"
+            echo '```'
+            cat ../check.txt 2>/dev/null || echo "check.py did not run."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  krux:
+    name: Krux, develop
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch the head of develop
+        run: |
+          git clone -q --filter=blob:none --branch develop https://github.com/selfcustody/krux.git ../krux
+          git -C ../krux submodule update -q --init vendor/embit
+          git -C ../krux log -1 --format='%H %cd'
+
+      - name: Python environment
+        run: |
+          python -m venv ../venv-krux
+          ../venv-krux/bin/pip install -q pyqrcode==1.2.1
+          ../venv-krux/bin/pip install -q --require-hashes -r requirements-qr-krux.txt
+
+      - name: Run the cases
+        run: |
+          set -o pipefail
+          ../venv-krux/bin/python -I check.py krux ../krux | tee ../check.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Krux, develop"
+            echo '```'
+            cat ../check.txt 2>/dev/null || echo "check.py did not run."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

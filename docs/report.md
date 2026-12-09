@@ -13,6 +13,7 @@ or on a commit named in the text, and every link goes to a project's public reco
 | QR sequences | none | 44, plus the 36 PSBT cases sent as QR codes in each of four formats |
 | Signers with public results | SeedSigner, Krux | SeedSigner, Krux, BDK in three ways, Trezor Safe 5 on its emulator |
 | One command to check a checkout | none | `check.py`, with workflow templates in [integrations/](../integrations) |
+| Runs against the development branches | none | every Monday, SeedSigner `dev` and Krux `develop` ([weekly.yml](../.github/workflows/weekly.yml)) |
 | Guide for people who sign | none | [in English](guide.md) and [in French](guide-fr.md) |
 
 The cases added since 18 November ask which script an input's signature is really for (four cases),
@@ -135,5 +136,7 @@ September 2026, cover part of the same ground for SeedSigner and Krux, with QR v
 - Every case is built from the BIP-39 test mnemonic, on testnet. No case touches real funds.
 - CI checks out the pinned commits, rebuilds the cases and the results, and fails if anything differs from
   what is committed. Trezor is the exception: its results were recorded locally.
+- Every Monday, another workflow runs `check.py` against the head of SeedSigner's `dev` and Krux's
+  `develop`, and fails if a case that passes here fails there.
 - A case that shows a problem nobody has reported goes to the maintainers privately first, and is
   published once they know about it.

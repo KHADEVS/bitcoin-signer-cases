@@ -155,6 +155,8 @@ The Trezor adapter needs Linux, the emulator binary `https://data.trezor.io/dev/
 
 Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux its vendored copy (`git submodule update --init vendor/embit`; the Krux environment needs `pyqrcode` for the test stand-ins). `results/targets.json` names the commits. CI checks out those commits, rebuilds the cases and the results, and fails if anything differs from what is committed.
 
+A second workflow, [weekly.yml](.github/workflows/weekly.yml), runs `check.py` every Monday against the head of SeedSigner's `dev` and Krux's `develop`. It fails when a case that passes in `results/` fails there, and each job's summary keeps what `check.py` printed.
+
 ## Next
 
 - More multisig and miniscript: a wallet with no descriptor loaded, miniscript spends through the timelocked path, taproot trees with more than one leaf.
