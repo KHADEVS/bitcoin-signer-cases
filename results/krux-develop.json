@@ -229,6 +229,22 @@
       "fee": 10000
     }
   },
+  "multisig-change-with-unsorted-keys": {
+    "verdict": "sign",
+    "stage": "signed",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 990000,
+      "change": 0,
+      "fee": 10000
+    }
+  },
+  "multisig-forged-descriptor-vouches-for-change": {
+    "verdict": "refuse",
+    "stage": "load",
+    "detail": "ValueError: Invalid PSBT: policy mismatch"
+  },
   "multisig-input-with-other-witness-script": {
     "verdict": "refuse",
     "stage": "load",

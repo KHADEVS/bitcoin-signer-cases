@@ -295,6 +295,34 @@
     "verdict": "sign",
     "warnings": []
   },
+  "multisig-change-with-unsorted-keys": {
+    "shown": {
+      "change": 0,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 990000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
+  "multisig-forged-descriptor-vouches-for-change": {
+    "shown": {
+      "change": 390000,
+      "fee": 10000,
+      "inputs": 1000000,
+      "spend": 600000
+    },
+    "sighashes": [
+      1
+    ],
+    "stage": "signed",
+    "verdict": "sign",
+    "warnings": []
+  },
   "multisig-input-with-other-witness-script": {
     "detail": "checks: input 0: missing non_witness_utxo",
     "shown": {

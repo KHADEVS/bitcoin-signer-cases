@@ -9,8 +9,8 @@ or on a commit named in the text, and every link goes to a project's public reco
 
 | | 18 November 2026 | 10 December 2026 |
 | --- | --- | --- |
-| PSBT cases | 19 | 36 |
-| QR sequences | none | 44, plus the 36 PSBT cases sent as QR codes in each of four formats |
+| PSBT cases | 19 | 38 |
+| QR sequences | none | 44, plus the 38 PSBT cases sent as QR codes in each of four formats |
 | Signers with public results | SeedSigner, Krux | SeedSigner, Krux, BDK in three ways, Trezor Safe 5 on its emulator |
 | One command to check a checkout | none | `check.py`, with workflow templates in [integrations/](../integrations) |
 | Runs against the development branches | none | every Monday, SeedSigner `dev` and Krux `develop` ([weekly.yml](../.github/workflows/weekly.yml)) |
@@ -19,7 +19,9 @@ or on a commit named in the text, and every link goes to a project's public reco
 The cases added since 18 November ask which script an input's signature is really for (four cases),
 treat inputs from another account of the seed (four), cover the other wallet types Krux and BDK can
 load (legacy and nested segwit multisig, taproot multisig and miniscript, each with a change attack, and
-inputs from two multisig wallets: eight), and hide the change under the path of a dust input (one).
+inputs from two multisig wallets: eight), hide the change under the path of a dust input (one), and take
+two attacks from the advisories published with SeedSigner 0.8.8: a multisig change with the wallet's own
+keys in another order, and a forged descriptor that vouches for the attacker's change.
 Since 29 November, a case can name the coin really on chain behind each input, and the SeedSigner, Krux
 and BDK adapters check each signature against it: a signature that cannot spend anything is not counted
 as a loss.
@@ -28,15 +30,15 @@ as a loss.
 
 | Signer, code tested | PSBT cases passed | QR sequences passed |
 | --- | --- | --- |
-| SeedSigner 0.8.8 | 30 of 32, and 4 cases on wallet types it cannot load | 38 of 44 |
-| Krux v26.11.0 | 34 of 36 | 44 of 44 |
-| BDK 3.2.0, `Wallet::sign` | 35 of 36 | |
-| rust-bitcoin `Psbt::sign` alone | 30 of 36 | |
-| `Psbt::sign` after the checks of bdk_wallet#647 | 35 of 36 | |
-| Trezor Safe 5, emulator of firmware 2.13.1 | 18 of 19; the 17 newer cases are not run | |
+| SeedSigner 0.8.8 | 32 of 34, and 4 cases on wallet types it cannot load | 38 of 44 |
+| Krux v26.11.0 | 36 of 38 | 44 of 44 |
+| BDK 3.2.0, `Wallet::sign` | 36 of 38 | |
+| rust-bitcoin `Psbt::sign` alone | 31 of 38 | |
+| `Psbt::sign` after the checks of bdk_wallet#647 | 36 of 38 | |
+| Trezor Safe 5, emulator of firmware 2.13.1 | 18 of 19; the 19 newer cases are not run | |
 
 The QR sequences concern the two devices that read transactions from a camera. Both give the same result
-on all 36 PSBT cases whichever way the transaction comes in: directly, or as QR codes in any of the four
+on all 38 PSBT cases whichever way the transaction comes in: directly, or as QR codes in any of the four
 formats. Details for each cell are in [results/MATRIX.md](../results/MATRIX.md) and
 [results/QR-MATRIX.md](../results/QR-MATRIX.md).
 
@@ -44,14 +46,19 @@ formats. Details for each cell are in [results/MATRIX.md](../results/MATRIX.md) 
 9 December, is the first release with the PSBT checks merged since September. Its results are those of
 the development commit tested before, `6295ac0`. The project published
 [six advisories](https://github.com/SeedSigner/seedsigner/tree/dev/docs/security_advisories/0.8.8)
-on what earlier releases could show wrongly. None of them came from a report of this repository.
+on what earlier releases could show wrongly. None of them came from a report of this repository. Two of
+them had no equivalent here and are now cases. Just before the fix,
+[SeedSigner#1087](https://github.com/SeedSigner/seedsigner/pull/1087), the code signs
+`multisig-forged-descriptor-vouches-for-change` and shows the attacker's 390,000 sat as change; 0.8.8
+refuses the descriptor. `multisig-change-with-unsorted-keys` was already refused then, since the case
+loads the wallet's real descriptor: 0.8.8 refuses it without needing one.
 
 On the 19 cases of 18 November, SeedSigner went from 17 to 18 and Krux from 18 to 19 within ten days,
 through [SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043) and
 [krux#1000](https://github.com/selfcustody/krux/pull/1000). Nothing has changed on them since.
 
-What a Krux user gets by updating, measured on today's 36 cases with the same adapter: v26.09.0 passes 30,
-v26.11.0 passes 34. The four cases that changed:
+What a Krux user gets by updating, measured on today's 38 cases with the same adapter: v26.09.0 passes 32,
+v26.11.0 passes 36. The four cases that changed:
 
 - `change-at-huge-index`: [krux#1000](https://github.com/selfcustody/krux/pull/1000), from this
   repository's report (below).
@@ -94,8 +101,9 @@ v26.11.0 passes 34. The four cases that changed:
   tested on MicroPython 1.11 and acknowledged on 1 December.
 - [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), derivation paths checked before
   signing: the one case it changes, on 1 December.
-- [krux#1034](https://github.com/selfcustody/krux/pull/1034), Krux moves to libsecp256k1: the 36 cases and
-  their 26 signatures compared before and after, tested and acknowledged on 5 December.
+- [krux#1034](https://github.com/selfcustody/krux/pull/1034), Krux moves to libsecp256k1: the 36 cases of
+  that day and their 26 signatures compared before and after, tested and acknowledged on 5 December,
+  merged on 10 December.
 - [selfcustody/MaixPy#61](https://github.com/selfcustody/MaixPy/pull/61), the firmware side of
   krux#1034: what the old build configured that the new one leaves out, read in the sources, on
   6 December.
@@ -107,7 +115,7 @@ v26.11.0 passes 34. The four cases that changed:
 - Specter DIY is not in the public results yet.
 - No result has been confirmed on a real device. SeedSigner, Krux and BDK run their own code on a
   desktop, and Trezor runs as its emulator.
-- The Trezor emulator has not run the 17 cases added from 29 November on, and it does not run in CI.
+- The Trezor emulator has not run the 19 cases added from 29 November on, and it does not run in CI.
 - On [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647), the suggestion to publish its
   two signing checks as functions a wallet can call was declined: the maintainers expect rust-psbt to
   cover them. The pull request was merged on 2 December.
@@ -126,7 +134,8 @@ v26.11.0 passes 34. The four cases that changed:
 | Krux v26.11.0 | `taproot-input-from-another-account-origin-in-bip32-map` | Warned about by [krux#1020](https://github.com/selfcustody/krux/pull/1020), open |
 | BDK 3.2.0, `Wallet::sign` | `input-tapscript-leaf-with-our-key` | The documented default, `TapLeavesOptions::All`, which a wallet can turn off |
 | `Psbt::sign` after the checks of bdk_wallet#647 | `input-tapscript-leaf-with-our-key` | Signed as by `Psbt::sign` alone: the two checks look at input amounts and sighash types |
-| `Psbt::sign` alone | six cases | A low-level call, not a wallet. With the checks of bdk_wallet#647 in front of it, one failure is left (the row above) |
+| BDK 3.2.0, and `Psbt::sign` after the checks of bdk_wallet#647 | `multisig-forged-descriptor-vouches-for-change` | Left to the wallet: BDK does not check that the inputs it signs belong to the wallet's descriptor. Checking each input's script with `Wallet::is_mine` before signing stops this case and `input-tapscript-leaf-with-our-key`, and the eight honest spends are still signed. Sent to the maintainers privately on 10 December |
+| `Psbt::sign` alone | seven cases | A low-level call, not a wallet. With the checks of bdk_wallet#647 in front of it, two failures are left (the rows above) |
 | Trezor Safe 5 | `baseline-p2wsh-multisig`, the wallet's own change shown as a payment | [bitcoin-core/HWI#865](https://github.com/bitcoin-core/HWI/pull/865), open |
 
 ## Related work

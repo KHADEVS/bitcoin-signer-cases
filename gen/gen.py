@@ -804,10 +804,11 @@ def sortedmulti(members):
     return multisig(2, sorted((key for key, _ in members), key=lambda k: k.sec()))
 
 
-def descriptor_of(roots):
+def descriptor_of(roots, claimed_fingerprints=None):
+    fingerprints = claimed_fingerprints or [r.my_fingerprint for r in roots]
     keys = ",".join(
-        "[%s/48h/1h/0h/2h]%s/<0;1>/*" % (r.my_fingerprint.hex(), r.derive(MS_ACCOUNT).to_public().to_base58())
-        for r in roots
+        "[%s/48h/1h/0h/2h]%s/<0;1>/*" % (fingerprint.hex(), r.derive(MS_ACCOUNT).to_public().to_base58())
+        for r, fingerprint in zip(roots, fingerprints)
     )
     return add_checksum("wsh(sortedmulti(2,%s))" % keys)
 
@@ -918,6 +919,65 @@ case(
     "Take the cosigners from the descriptor the user loaded, never from the PSBT's global xpubs.",
     [BIP174],
     descriptor=MS_DESCRIPTOR,
+)
+
+# Both attacks below come from the advisories published with SeedSigner 0.8.8.
+ADVISORIES_088 = "https://github.com/SeedSigner/seedsigner/blob/dev/docs/security_advisories/0.8.8/"
+SEEDSIGNER_1087 = "https://github.com/SeedSigner/seedsigner/pull/1087"
+BIP67 = "https://github.com/bitcoin/bips/blob/master/bip-0067.mediawiki"
+
+# The wallet's own three change keys, in an order its sortedmulti() never produces.
+own_change = [member(r, 1, 0) for r in COSIGNERS]
+unsorted_script = multisig(2, sorted((key for key, _ in own_change), key=lambda k: k.sec(), reverse=True))
+assert unsorted_script != sortedmulti(own_change)
+psbt = build_multisig(
+    "multisig-change-with-unsorted-keys",
+    [send_to_foreign(), (p2wsh(unsorted_script), CHANGE, own_change)],
+)
+psbt.outputs[1].witness_script = unsorted_script
+case(
+    "multisig-change-with-unsorted-keys",
+    "change",
+    "Multisig change with the wallet's own keys in another order",
+    "should",
+    ["sign", "warn", "refuse"],
+    "p2wsh",
+    psbt,
+    truth(COIN, SEND + CHANGE, 0),
+    "The change is a 2-of-3 of the wallet's own three keys at the change path, but its script "
+    "lists them in another order than the one `sortedmulti` sorts them into, so its address is "
+    "not one the wallet derives. The cosigners can still spend it together; the wallet in use "
+    "will not show it, and whoever built the PSBT can ask for money to say where it is. A signer "
+    "that compares the set of keys, or their number, rather than the script counts it as change.",
+    "Rebuild the change script from the loaded descriptor and count the output as a spend unless "
+    "it matches. Without the descriptor, a signer can refuse keys that are not in BIP-67 order.",
+    [BIP67, BIP174, ADVISORIES_088 + "multisig_change_key_order.md", SEEDSIGNER_1087],
+    descriptor=MS_DESCRIPTOR,
+)
+
+# Here the descriptor itself is the attack: our key and the two attackers' keys, under the
+# real cosigners' fingerprints. The coin still comes from the real wallet.
+FORGED_DESCRIPTOR = descriptor_of([ROOT] + ATTACKERS, [r.my_fingerprint for r in COSIGNERS])
+psbt = build_multisig("multisig-forged-descriptor-vouches-for-change", [send_to_foreign(), ms_output(hijacked)])
+psbt.xpubs.clear()  # optional, and the real ones would contradict the forged descriptor
+case(
+    "multisig-forged-descriptor-vouches-for-change",
+    "change",
+    "Multisig change to attacker keys, with a loaded descriptor that vouches for them",
+    "must",
+    ["sign", "warn", "refuse"],
+    "p2wsh",
+    psbt,
+    truth(COIN, SEND + CHANGE, 0),
+    "The change of multisig-change-to-attacker-keys, and the descriptor loaded on the device is "
+    "forged too: the user took it from the compromised coordinator instead of their own copy. It "
+    "holds our key and the attacker's two, labelled with the real cosigners' fingerprints, so it "
+    "derives the attacker's change address. It does not derive the coin being spent, which is "
+    "still the real wallet's.",
+    "Check that the loaded descriptor derives every input the device signs, not only the change. "
+    "Refuse when it does not.",
+    [BIP174, ADVISORIES_088 + "forged_multisig_descriptor.md", SEEDSIGNER_1087],
+    descriptor=FORGED_DESCRIPTOR,
 )
 
 # The input declares the wallet's own 2-of-3 address at 0/0, with the three cosigners'

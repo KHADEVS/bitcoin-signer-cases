@@ -194,6 +194,23 @@
       "fee": 10000
     }
   },
+  "multisig-change-with-unsorted-keys": {
+    "verdict": "refuse",
+    "stage": "review",
+    "detail": "PSBTUnsortedMultisigKeysError: Multisig output lists its keys out of sorted order"
+  },
+  "multisig-forged-descriptor-vouches-for-change": {
+    "verdict": "refuse",
+    "stage": "change review",
+    "detail": "PSBTInputDescriptorMismatchError: Descriptor does not derive the address of input 0",
+    "warnings": [],
+    "shown": {
+      "inputs": 1000000,
+      "spend": 600000,
+      "change": 390000,
+      "fee": 10000
+    }
+  },
   "multisig-input-with-other-witness-script": {
     "verdict": "refuse",
     "stage": "review",
