@@ -4,7 +4,7 @@ Un court guide pour celles et ceux qui signent leurs transactions Bitcoin avec S
 Specter DIY : ce que prouve l'écran de vérification, ce que veut dire chaque avertissement, et que faire
 quand l'appareil refuse.
 
-Il a été écrit à partir du code des versions actuelles : SeedSigner 0.8.7, Krux v26.11.0 et Specter DIY
+Il a été écrit à partir du code des versions actuelles : SeedSigner 0.8.8, Krux v26.11.0 et Specter DIY
 v1.10.5. Une version plus récente peut formuler un avertissement autrement, ou en ajouter. Les cas de ce
 dépôt testent ce que font les appareils ; voir [Sources](#sources).
 
@@ -27,11 +27,15 @@ seul auquel vous pouvez vous fier. Lisez-le, et ne signez que ce qu'il affiche.
 - **Ce qui vous revient, une fois que l'appareil l'a vérifié.** L'ordinateur peut appeler n'importe
   quelle sortie « monnaie » (le reste qui revient à votre portefeuille ; SeedSigner dit « rendu »).
   L'appareil vérifie cette affirmation : l'adresse doit se déduire de votre seed ou, pour un
-  portefeuille multisig, du descripteur de portefeuille que vous avez chargé. Sur SeedSigner 0.8.7, la
-  vérification se fait sur l'écran de chaque monnaie, et pour un multisig seulement si vous y chargez
-  votre descripteur (voir plus bas).
+  portefeuille multisig, du descripteur de portefeuille que vous avez chargé. SeedSigner 0.8.8 marque la
+  monnaie d'un multisig « Unverified Change » (monnaie non vérifiée) quand seul votre descripteur peut la
+  confirmer (voir plus bas).
 - **Les frais,** calculés à partir des montants des pièces que vous dépensez. Ils sont justes quand
-  l'appareil a pu vérifier ces montants. Krux vous prévient quand il n'a pas pu.
+  l'appareil a pu vérifier ces montants. Krux vous prévient quand il n'a pas pu. SeedSigner ne le fait
+  pas pour les pièces segwit (sauf taproot), parce que la plupart des logiciels ne fournissent pas ce
+  qu'il faut pour cette vérification. Le risque vient d'un ordinateur qui vous fait signer plusieurs fois
+  le même paiement : il peut réunir ces signatures en un paiement aux frais bien plus élevés que ceux
+  affichés. Si on vous demande de signer un paiement une deuxième fois, cherchez d'abord pourquoi.
 
 ## Ce qu'il ne prouve pas
 
@@ -41,27 +45,35 @@ seul auquel vous pouvez vous fier. Lisez-le, et ne signez que ce qu'il affiche.
   changer le milieu d'une adresse aussi facilement que son début et sa fin.
 - **Que votre logiciel retrouvera votre monnaie plus tard.** Les logiciels de portefeuille cherchent vos
   pièces parmi les premières adresses de votre portefeuille. Une monnaie envoyée beaucoup plus loin vous
-  appartient toujours, mais elle peut sembler perdue tant que personne ne cherche plus loin. Krux vous
-  prévient. Specter DIY montre le numéro de l'adresse dans le nom de la sortie (par exemple « Savings
-  change #12 »). SeedSigner 0.8.7 ne prévient pas.
+  appartient toujours, mais elle peut sembler perdue tant que personne ne cherche plus loin. Krux et
+  SeedSigner vous préviennent. Specter DIY montre le numéro de l'adresse dans le nom de la sortie (par
+  exemple « Savings change #12 »).
 
 ## Les avertissements
 
-### SeedSigner 0.8.7
+### SeedSigner 0.8.8
+
+Si votre SeedSigner est en version 0.8.7 ou plus ancienne, [mettez-le à jour](https://github.com/SeedSigner/seedsigner/releases/tag/0.8.8)
+avant de signer à nouveau. La 0.8.8 corrige
+[six cas](https://github.com/SeedSigner/seedsigner/tree/dev/docs/security_advisories/0.8.8)
+où l'écran de vérification pouvait se tromper sur la destination d'une partie de l'argent, et elle formule
+ses avertissements autrement.
+
+La plupart des avertissements de la 0.8.8 ne sont pas encore traduits : l'appareil les affiche en anglais
+même quand il est réglé en français. Ils sont cités ici tels qu'ils apparaissent.
 
 | À l'écran | Ce que ça veut dire | Que faire |
 | --- | --- | --- |
-| « Type script non supporté! » (Unsupported Script Type!) | Les pièces que vous dépensez sont d'un type ancien (legacy) que l'appareil ne prend pas entièrement en charge, et il vous demande de vérifier vous-même vos adresses de rendu. | Retrouvez chaque adresse de rendu dans l'« Explorateur d'Adresses » de l'appareil (menu « Outils »), sinon ne signez pas. |
+| « Unverified Change » ou « Unverified Self-Transfer » (multisig) | Une des clés de cette adresse est à vous. L'appareil ne peut pas savoir à qui sont les autres. | N'ignorez pas. Choisissez « Vérifier le rendu multisig » (ou « Vérifier l'adresse multisig ») et scannez le descripteur que vous avez gardé à la création du portefeuille, pas la copie que l'ordinateur vous montre maintenant. |
+| « Wrong Descriptor », « Descriptor Mismatch » | Le descripteur que vous avez scanné n'est pas celui du portefeuille dont cette transaction dépense les pièces. | Revenez en arrière et scannez le descripteur gardé à la création du portefeuille. S'il est refusé lui aussi, rejetez la transaction. |
+| Un montant en sats, puis « This transaction burns these sats in OP_RETURN outputs. » | Ces pièces partent dans une sortie que personne ne pourra jamais dépenser. | Arrêtez, sauf si vous vouliez détruire ce montant. |
+| « High Fee! » | Les frais dépassent 25 % de ce que vous envoyez. | Arrêtez, sauf si ce sont bien les frais que vous vouliez payer. |
 | « Dépensé complètement » (Full Spend!) | Rien ne vous revient : tout ce que vous dépensez va aux destinataires et aux frais. | Normal si vous vouliez vider ces pièces. Sinon, arrêtez. |
-| « Votre rendu », avec « Ignorer la vérification » (multisig) | L'appareil propose de continuer sans vérifier cette monnaie avec votre descripteur de portefeuille. | N'ignorez pas. Choisissez « Vérifier le rendu multisig » et chargez votre descripteur. |
-| « Transaction suspecte », « Echec vérification adresse » | La sortie présentée comme votre monnaie n'est pas à vous. | Rejetez la transaction. Considérez l'ordinateur comme compromis. |
-| « Erreur dans la transaction », « Echec signature » | Votre seed n'a ajouté aucune signature. | Vérifiez que vous avez choisi la bonne seed. Si c'est la bonne, la transaction n'a pas été faite pour votre portefeuille : arrêtez-vous là. |
-
-La version de développement de SeedSigner, pas encore publiée au moment où ce guide est écrit, ajoute
-des avertissements avant l'approbation : les sats brûlés dans des sorties OP_RETURN, des frais au-dessus
-de 25 % de ce que vous envoyez (« High Fee! »), et une monnaie envoyée très loin des adresses d'où
-viennent vos pièces. Elle vérifie aussi un descripteur multisig avec les pièces que vous dépensez et
-avec chaque sortie de monnaie.
+| « Distant Address » | La monnaie, ou un transfert vers vous-même, part vers une adresse située plus de 10 000 positions après les pièces que vous dépensez. | Ne signez pas, sauf si vous avez choisi cette adresse vous-même. |
+| « Transaction suspecte », avec « Likely an Attack! », « Unsafe Derivation Path » ou « Echec vérification adresse » | Ce que l'ordinateur dit de la transaction ne correspond pas à la transaction : une monnaie qui ne revient pas à votre portefeuille, une clé ou un script qui n'est pas le bon, des montants impossibles à vérifier. Vous ne pouvez que la rejeter. | Rejetez la transaction. Considérez l'ordinateur comme compromis. |
+| « Transaction Problem » | La transaction est mal construite, ou d'un type que l'appareil n'accepte pas. Vous ne pouvez que la rejeter. | Rejetez-la, puis voyez [Quand l'appareil refuse](#quand-lappareil-refuse). |
+| « Seed Can't Sign » | Aucune des pièces dépensées n'appartient à la seed choisie. | Choisissez la bonne seed. Si c'est la bonne, la transaction n'a pas été faite pour votre portefeuille : arrêtez-vous là. |
+| « Erreur dans la transaction », « Echec signature » | Votre seed n'a ajouté aucune signature. | Vérifiez que vous avez choisi la bonne seed. Si c'est la bonne, arrêtez-vous là. |
 
 ### Krux v26.11.0
 
@@ -117,11 +129,11 @@ au portefeuille.
 
 Les avertissements ont été lus dans le code de chaque appareil, à la version indiquée :
 
-- SeedSigner 0.8.7 : `src/seedsigner/views/psbt_views.py`, textes français du dépôt
-  `seedsigner-translations` à la version qu'utilise la 0.8.7 ;
+- SeedSigner 0.8.8 : `src/seedsigner/views/psbt_views.py` et `src/seedsigner/models/psbt_parser.py`,
+  textes français du dépôt `seedsigner-translations` à la version qu'utilise la 0.8.8 ;
 - Krux v26.11.0 : `src/krux/pages/home_pages/home.py`, `src/krux/psbt.py`, textes français de
   `i18n/translations/fr-FR.json` ;
 - Specter DIY v1.10.5 : `src/apps/wallets/manager.py`.
 
-Ce qu'ont fait la version de développement de SeedSigner et Krux sur chaque cas de ce dépôt est dans
+Ce qu'ont fait SeedSigner 0.8.8 et Krux v26.11.0 sur chaque cas de ce dépôt est dans
 [results/MATRIX.md](../results/MATRIX.md) et [results/QR-MATRIX.md](../results/QR-MATRIX.md).

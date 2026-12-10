@@ -1,4 +1,4 @@
-# Report, 9 December 2026
+# Report, 10 December 2026
 
 The numbers of this repository three weeks after it went public on 18 November 2026: what the cases
 cover, what each signer does on them, what changed upstream, and what did not. Every result here comes
@@ -7,7 +7,7 @@ or on a commit named in the text, and every link goes to a project's public reco
 
 ## What the repository holds
 
-| | 18 November 2026 | 9 December 2026 |
+| | 18 November 2026 | 10 December 2026 |
 | --- | --- | --- |
 | PSBT cases | 19 | 36 |
 | QR sequences | none | 44, plus the 36 PSBT cases sent as QR codes in each of four formats |
@@ -28,7 +28,7 @@ as a loss.
 
 | Signer, code tested | PSBT cases passed | QR sequences passed |
 | --- | --- | --- |
-| SeedSigner, development branch at `6295ac0` | 30 of 32, and 4 cases on wallet types it cannot load | 38 of 44 |
+| SeedSigner 0.8.8 | 30 of 32, and 4 cases on wallet types it cannot load | 38 of 44 |
 | Krux v26.11.0 | 34 of 36 | 44 of 44 |
 | BDK 3.2.0, `Wallet::sign` | 35 of 36 | |
 | rust-bitcoin `Psbt::sign` alone | 30 of 36 | |
@@ -37,10 +37,14 @@ as a loss.
 
 The QR sequences concern the two devices that read transactions from a camera. Both give the same result
 on all 36 PSBT cases whichever way the transaction comes in: directly, or as QR codes in any of the four
-formats. SeedSigner's development branch has moved since `6295ac0` (translations and the sign-message
-flow); at its head on 9 December, `5f7bffd`, the PSBT cases and the QR sequences give the same results.
-Details for each cell are in [results/MATRIX.md](../results/MATRIX.md) and
+formats. Details for each cell are in [results/MATRIX.md](../results/MATRIX.md) and
 [results/QR-MATRIX.md](../results/QR-MATRIX.md).
+
+[SeedSigner 0.8.8](https://github.com/SeedSigner/seedsigner/releases/tag/0.8.8), released on
+9 December, is the first release with the PSBT checks merged since September. Its results are those of
+the development commit tested before, `6295ac0`. The project published
+[six advisories](https://github.com/SeedSigner/seedsigner/tree/dev/docs/security_advisories/0.8.8)
+on what earlier releases could show wrongly. None of them came from a report of this repository.
 
 On the 19 cases of 18 November, SeedSigner went from 17 to 18 and Krux from 18 to 19 within ten days,
 through [SeedSigner#1043](https://github.com/SeedSigner/seedsigner/pull/1043) and
@@ -114,10 +118,10 @@ v26.11.0 passes 34. The four cases that changed:
 
 | Signer | Case | Where it stands |
 | --- | --- | --- |
-| SeedSigner, development branch | `segwit-v0-inputs-without-prev-tx` | Documented in `PSBTParser` as a known limitation |
-| SeedSigner, development branch | `change-follows-dust-at-nonstandard-path` | Refused by [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), open |
-| SeedSigner, development branch | the four QR `conflict` cases | No open pull request changes this. nullroute's `conflicting-repeat` vector records the same behaviour for BBQr |
-| SeedSigner, development branch | `ur-ten-million-fragments`, `ur-mixed-frame-of-ten-million` | Bounded by [SeedSigner#970](https://github.com/SeedSigner/seedsigner/pull/970), open since August 2026 |
+| SeedSigner 0.8.8 | `segwit-v0-inputs-without-prev-tx` | Documented in `PSBTParser` as a known limitation |
+| SeedSigner 0.8.8 | `change-follows-dust-at-nonstandard-path` | Refused by [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), open |
+| SeedSigner 0.8.8 | the four QR `conflict` cases | No open pull request changes this. nullroute's `conflicting-repeat` vector records the same behaviour for BBQr |
+| SeedSigner 0.8.8 | `ur-ten-million-fragments`, `ur-mixed-frame-of-ten-million` | Bounded by [SeedSigner#970](https://github.com/SeedSigner/seedsigner/pull/970), open since August 2026 |
 | Krux v26.11.0 | `input-tapscript-leaf-with-our-key` | Refused by [krux#1015](https://github.com/selfcustody/krux/pull/1015), open |
 | Krux v26.11.0 | `taproot-input-from-another-account-origin-in-bip32-map` | Warned about by [krux#1020](https://github.com/selfcustody/krux/pull/1020), open |
 | BDK 3.2.0, `Wallet::sign` | `input-tapscript-leaf-with-our-key` | The documented default, `TapLeavesOptions::All`, which a wallet can turn off |
