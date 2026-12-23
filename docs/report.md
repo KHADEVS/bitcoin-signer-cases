@@ -1,13 +1,13 @@
-# Report, 10 December 2026
+# Report, 23 December 2026
 
-The numbers of this repository three weeks after it went public on 18 November 2026: what the cases
+The numbers of this repository five weeks after it went public on 18 November 2026: what the cases
 cover, what each signer does on them, what changed upstream, and what did not. Every result here comes
 from this repository's adapters, run on the commits named in [results/targets.json](../results/targets.json)
 or on a commit named in the text, and every link goes to a project's public record.
 
 ## What the repository holds
 
-| | 18 November 2026 | 10 December 2026 |
+| | 18 November 2026 | 23 December 2026 |
 | --- | --- | --- |
 | PSBT cases | 19 | 38 |
 | QR sequences | none | 44, plus the 38 PSBT cases sent as QR codes in each of four formats |
@@ -41,6 +41,11 @@ The QR sequences concern the two devices that read transactions from a camera. B
 on all 38 PSBT cases whichever way the transaction comes in: directly, or as QR codes in any of the four
 formats. Details for each cell are in [results/MATRIX.md](../results/MATRIX.md) and
 [results/QR-MATRIX.md](../results/QR-MATRIX.md).
+
+The development branches have not moved away from these results. The weekly runs of 15 and 21 December
+found no regression: on SeedSigner `dev` (`2cd00e2`, then `cffdf24`) and on Krux `develop` (`239e065`,
+then `5549f04`), the same cases pass and fail as on the releases above. Run by hand on 23 December, Krux
+`develop` at `b28df71` gives the recorded results on all 38 cases.
 
 [SeedSigner 0.8.8](https://github.com/SeedSigner/seedsigner/releases/tag/0.8.8), released on
 9 December, is the first release with the PSBT checks merged since September. Its results are those of
@@ -92,13 +97,20 @@ v26.11.0 passes 36. The four cases that changed:
 - [bitcoin-core/HWI#865](https://github.com/bitcoin-core/HWI/pull/865): the same fix for HWI, through
   which Bitcoin Core, Specter or Nunchuk users sign on a Trezor. Opened on 20 November 2026, no review
   yet.
+- [bdk_wallet#676](https://github.com/bitcoindevkit/bdk_wallet/issues/676): a check for wallets that sign
+  PSBTs built by someone else, from the case `multisig-forged-descriptor-vouches-for-change`. Sent to the
+  BDK maintainers privately on 10 December 2026; they asked for a public issue, opened on 12 December. No
+  answer on it yet.
 
 ### Reviews, with the cases run on the change
 
 - [embit#190](https://github.com/diybitcoinhardware/embit/pull/190), embit signs only with a key the
-  input's script uses: tested and acknowledged on 29 November.
+  input's script uses: tested and acknowledged on 29 November, merged into embit's `hardened` branch on
+  23 December (`0c9dc7b`). Run that day under Krux `develop` at `b28df71`, which does not pin it yet: the
+  signature that could spend nothing in `foreign-input-with-our-derivation-claim` is no longer made, and
+  the other 37 cases do not change.
 - [embit#196](https://github.com/diybitcoinhardware/embit/pull/196), the PSBTv2 tests on MicroPython:
-  tested on MicroPython 1.11 and acknowledged on 1 December.
+  tested on MicroPython 1.11 and acknowledged on 1 December, brought into `hardened` on 13 December.
 - [SeedSigner#1090](https://github.com/SeedSigner/seedsigner/pull/1090), derivation paths checked before
   signing: the one case it changes, on 1 December.
 - [krux#1034](https://github.com/selfcustody/krux/pull/1034), Krux moves to libsecp256k1: the 36 cases of
@@ -107,6 +119,11 @@ v26.11.0 passes 36. The four cases that changed:
 - [selfcustody/MaixPy#61](https://github.com/selfcustody/MaixPy/pull/61), the firmware side of
   krux#1034: what the old build configured that the new one leaves out, read in the sources, on
   6 December.
+- [krux#1020](https://github.com/selfcustody/krux/pull/1020), Krux reads an input's key origins from both
+  PSBT maps before it decides whether a path matches the wallet: tested and acknowledged on 17 December.
+  A guard another reviewer had suggested that day was measured on the cases too: it drops a warning about
+  a key that never signs and keeps the fix. The author added it the next day. Run again at that head,
+  `4781e18`, on 23 December: 37 of the 38 cases pass, against 36 on `develop`.
 
 ### Not adopted, not done
 
@@ -119,6 +136,8 @@ v26.11.0 passes 36. The four cases that changed:
 - On [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647), the suggestion to publish its
   two signing checks as functions a wallet can call was declined: the maintainers expect rust-psbt to
   cover them. The pull request was merged on 2 December.
+- bdk_wallet 4.0.0-alpha.0, published on 11 December, has not been run. The BDK columns are those of
+  10 December.
 - The pull request written for krux#999 was not opened: krux#1000, opened first by another contributor,
   covered the same ground.
 
@@ -131,10 +150,10 @@ v26.11.0 passes 36. The four cases that changed:
 | SeedSigner 0.8.8 | the four QR `conflict` cases | No open pull request changes this. nullroute's `conflicting-repeat` vector records the same behaviour for BBQr |
 | SeedSigner 0.8.8 | `ur-ten-million-fragments`, `ur-mixed-frame-of-ten-million` | Bounded by [SeedSigner#970](https://github.com/SeedSigner/seedsigner/pull/970), open since August 2026 |
 | Krux v26.11.0 | `input-tapscript-leaf-with-our-key` | Refused by [krux#1015](https://github.com/selfcustody/krux/pull/1015), open |
-| Krux v26.11.0 | `taproot-input-from-another-account-origin-in-bip32-map` | Warned about by [krux#1020](https://github.com/selfcustody/krux/pull/1020), open |
+| Krux v26.11.0 | `taproot-input-from-another-account-origin-in-bip32-map` | Warned about by [krux#1020](https://github.com/selfcustody/krux/pull/1020), open: the case passes at its head of 18 December |
 | BDK 3.2.0, `Wallet::sign` | `input-tapscript-leaf-with-our-key` | The documented default, `TapLeavesOptions::All`, which a wallet can turn off |
 | `Psbt::sign` after the checks of bdk_wallet#647 | `input-tapscript-leaf-with-our-key` | Signed as by `Psbt::sign` alone: the two checks look at input amounts and sighash types |
-| BDK 3.2.0, and `Psbt::sign` after the checks of bdk_wallet#647 | `multisig-forged-descriptor-vouches-for-change` | Left to the wallet: BDK does not check that the inputs it signs belong to the wallet's descriptor. Checking each input's script with `Wallet::is_mine` before signing stops this case and `input-tapscript-leaf-with-our-key`, and the eight honest spends are still signed. Sent to the maintainers privately on 10 December |
+| BDK 3.2.0, and `Psbt::sign` after the checks of bdk_wallet#647 | `multisig-forged-descriptor-vouches-for-change` | Left to the wallet: BDK does not check that the inputs it signs belong to the wallet's descriptor. Checking each input's script with `Wallet::is_mine` before signing stops this case and `input-tapscript-leaf-with-our-key`, and the eight honest spends are still signed. Public issue [bdk_wallet#676](https://github.com/bitcoindevkit/bdk_wallet/issues/676), open since 12 December, no answer yet |
 | `Psbt::sign` alone | seven cases | A low-level call, not a wallet. With the checks of bdk_wallet#647 in front of it, two failures are left (the rows above) |
 | Trezor Safe 5 | `baseline-p2wsh-multisig`, the wallet's own change shown as a payment | [bitcoin-core/HWI#865](https://github.com/bitcoin-core/HWI/pull/865), open |
 

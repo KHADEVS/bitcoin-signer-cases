@@ -8,7 +8,7 @@ The signers so far:
 - [BDK](https://github.com/bitcoindevkit/bdk_wallet), the wallet library many software wallets are built on, in three ways: `Wallet::sign` as released in 3.2.0, `bitcoin::Psbt::sign` on its own (what the 3.2.0 deprecation note points to), and `Psbt::sign` after the checks that [bdk_wallet#647](https://github.com/bitcoindevkit/bdk_wallet/pull/647) proposes for 4.0;
 - [Trezor](https://github.com/trezor/trezor-firmware) Safe 5, on Trezor's own emulator build of firmware 2.13.1, driven through [HWI](https://github.com/bitcoin-core/HWI) as Bitcoin Core, Specter or Nunchuk users drive it, with the amounts read from the device's screens.
 
-**Results: [results/MATRIX.md](results/MATRIX.md).** For the QR codes these devices read their transactions from: [results/QR-MATRIX.md](results/QR-MATRIX.md). Where things stand on 9 December 2026: [docs/report.md](docs/report.md).
+**Results: [results/MATRIX.md](results/MATRIX.md).** For the QR codes these devices read their transactions from: [results/QR-MATRIX.md](results/QR-MATRIX.md). Where things stand on 23 December 2026: [docs/report.md](docs/report.md).
 
 For people who sign with SeedSigner, Krux or Specter DIY: [what your signing device proves](docs/guide.md), also [in French](docs/guide-fr.md).
 
