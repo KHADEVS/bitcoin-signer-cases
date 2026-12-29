@@ -27,7 +27,14 @@ def install_stand_ins(checkout: Path):
     sys.path.insert(0, str(checkout / "src"))
     sys.path.insert(0, str(checkout))
 
-    from embit.util import secp256k1
+    try:
+        from embit.util import secp256k1
+    except ImportError as e:
+        if type(e).__name__ != "Libsecp256k1NotAvailable":
+            raise
+        # embit's own message ends with a line about MicroPython, and check.py shows the last line
+        sys.exit("embit, as this checkout of Krux pins it, needs libsecp256k1 and could not load it. "
+                 "Build it first: `uv run poe secp256k1-build` in the checkout (README, \"Running\").")
     from tests import shared_mocks as sm
 
     # The native BC-UR extension is only reached for UR input. The cases of cases/ are

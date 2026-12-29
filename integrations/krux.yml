@@ -45,5 +45,13 @@ jobs:
       - name: Sync dependencies
         run: uv sync --frozen --python 3.12.15
 
+      # Since krux#1034, the embit that Krux pins needs libsecp256k1 and no longer falls back
+      # to Python. These are the two steps of Krux's own tests.yml.
+      - name: Build libsecp256k1
+        run: uv run --frozen --no-sync --python 3.12.15 poe secp256k1-build
+
+      - name: Check embit uses the C secp256k1
+        run: uv run --frozen --no-sync --python 3.12.15 poe secp256k1-check
+
       - name: Run the cases
         run: uv run --frozen --no-sync --python 3.12.15 python -I signer-cases/check.py krux .

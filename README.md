@@ -116,7 +116,7 @@ What this does not cover: SeedSigner, Krux and BDK run on CPython or as a librar
 
 ## Running
 
-To check a signer in one go, in an environment that holds the signer's own dependencies (`pip install -r requirements.txt` in SeedSigner's checkout, `uv sync` in Krux's, with its submodules):
+To check a signer in one go, run `check.py` in an environment that holds the signer's own dependencies. For SeedSigner, that is `pip install -r requirements.txt` in its checkout. For Krux, `uv sync` then `uv run poe secp256k1-build` in its checkout, with its submodules: the embit that Krux pins needs libsecp256k1 since [krux#1034](https://github.com/selfcustody/krux/pull/1034) and no longer falls back to Python.
 
 ```
 python -I check.py seedsigner <seedsigner checkout>
@@ -151,11 +151,11 @@ python -I adapters/krux_qr.py --corpus <krux checkout> cases results/krux-develo
 python -I qr_report.py                       # write results/QR-MATRIX.md
 ```
 
-The QR adapters need one more package each, pinned by hash: `pip install --require-hashes -r requirements-qr-seedsigner.txt` in the SeedSigner environment (urtypes, as SeedSigner pins it) and `-r requirements-qr-krux.txt` in the Krux one (the firmware's UR module, which needs a C compiler; without it the UR cases are reported as not run).
+The QR adapters need one more package each, pinned by hash: `pip install --require-hashes -r requirements-qr-seedsigner.txt` in the SeedSigner environment (urtypes, as SeedSigner pins it) and `-r requirements-qr-krux.txt` in the Krux one (the firmware's UR module, which needs a C compiler; without it the UR cases are reported as not run). `uv sync` in Krux's checkout already installs that module.
 
 The Trezor adapter needs Linux, the emulator binary `https://data.trezor.io/dev/firmware/releases/emulators-new/T3T1/trezor-emu-core-T3T1-v2.13.1` (it links SDL3 and SDL3_image; on a system without them, build both and point the binary at them with `patchelf`), and `hwi`, `trezor` and `embit==0.8.0` in its environment. Start the emulator with `SDL_VIDEODRIVER=offscreen TREZOR_DISABLE_ANIMATION=1`; the adapter loads the case seed into it if it is empty.
 
-Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux its vendored copy (`git submodule update --init vendor/embit`; the Krux environment needs `pyqrcode` for the test stand-ins). `results/targets.json` names the commits. CI checks out those commits, rebuilds the cases and the results, and fails if anything differs from what is committed.
+Run each adapter in its own environment: SeedSigner uses embit from PyPI, Krux its vendored copy (`git submodule update --init vendor/embit`; the Krux environment needs `pyqrcode` for the test stand-ins). That is enough at the commit of Krux pinned here; since krux#1034 the library has to be built too, as [weekly.yml](.github/workflows/weekly.yml) does by hand. `results/targets.json` names the commits. CI checks out those commits, rebuilds the cases and the results, and fails if anything differs from what is committed.
 
 A second workflow, [weekly.yml](.github/workflows/weekly.yml), runs `check.py` every Monday against the head of SeedSigner's `dev` and Krux's `develop`. It fails when a case that passes in `results/` fails there, and each job's summary keeps what `check.py` printed.
 
